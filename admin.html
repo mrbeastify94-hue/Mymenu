@@ -1,130 +1,438 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Super Admin - Restaurant SaaS</title>
+  <title>Super Admin Console — Restaurant SaaS</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f6f9;
-      margin: 0;
-      padding: 16px;
-      color: #222;
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
     }
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-    .card {
-      background: #fff;
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    }
-    h1, h2 {
-      margin-top: 0;
-    }
-    label {
-      display: block;
-      margin-top: 12px;
-      margin-bottom: 6px;
-      font-weight: bold;
-      font-size: 14px;
-    }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      font-size: 15px;
+
+    * {
       box-sizing: border-box;
     }
-    button {
-      margin-top: 16px;
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 8px;
-      background: #0b57d0;
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: #0f172a;
       color: #fff;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
     }
-    button:hover {
-      background: #0842a0;
+
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .hotel-item {
-      border: 1px solid #e2e6ec;
-      border-radius: 10px;
-      padding: 14px;
-      margin-top: 12px;
-      background: #fafbfd;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .badge-active {
-      color: #137333;
-      background: #e6f4ea;
-      padding: 4px 10px;
-      border-radius: 20px;
+
+    .brand-badge {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
       font-size: 12px;
-      font-weight: bold;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
     }
-    .badge-inactive {
-      color: #c5221f;
-      background: #fce8e6;
-      padding: 4px 10px;
-      border-radius: 20px;
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .db-pill {
       font-size: 12px;
-      font-weight: bold;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
-    .toggle-btn {
-      margin-top: 10px;
-      width: auto;
-      padding: 8px 14px;
+
+    .container {
+      max-width: 1060px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 860px) {
+      .main-grid {
+        grid-template-columns: 380px 1fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .card-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #1e293b;
+    }
+
+    .hint {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
       font-size: 14px;
-      background: #333;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     }
+
+    input:focus, select:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
     .msg {
       margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar input {
+      flex: 1 1 200px;
+    }
+
+    .toolbar select {
+      flex: 0 0 150px;
+    }
+
+    .hotel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hotel-card {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s;
+    }
+
+    .hotel-card:hover {
+      border-color: #cbd5e1;
+    }
+
+    .hotel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hotel-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .hotel-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    .badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .badge.active {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge.inactive {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .hotel-meta {
+      font-size: 13px;
+      color: #475569;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hotel-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .btn-toggle {
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-toggle:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
       font-size: 14px;
-      font-weight: bold;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <h1>Super Admin Panel</h1>
-      <p>यहाँ से नया रेस्टोरेंट जोड़ें और उसका Subscription (`active`) स्टेटस कंट्रोल करें।</p>
-
-      <form id="hotelForm">
-        <label for="hotelId">Hotel ID (बिना स्पेस के यूनिक ID, जैसे: hotel_01)</label>
-        <input type="text" id="hotelId" placeholder="hotel_01" required />
-
-        <label for="hotelName">रेस्टोरेंट का नाम</label>
-        <input type="text" id="hotelName" placeholder="Assam Spice Kitchen" required />
-
-        <label for="ownerPhone">ओनर का WhatsApp नंबर (देश कोड के साथ, जैसे: 919876543210)</label>
-        <input type="text" id="ownerPhone" placeholder="919876543210" required />
-
-        <label for="isActive">Subscription Status</label>
-        <select id="isActive">
-          <option value="true" selected>Active (चालू)</option>
-          <option value="false">Inactive (बंद)</option>
-        </select>
-
-        <button type="submit">रेस्टोरेंट सेव करें</button>
-      </form>
-      <div id="statusMsg" class="msg"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">SaaS Core</span>
+        <h1 class="brand-title">Super Admin Console</h1>
+      </div>
+      <div class="db-pill">DB: my-restaurant-app-f2d67</div>
     </div>
+  </header>
 
-    <div class="card">
-      <h2>सभी रेस्टोरेंट्स</h2>
-      <div id="hotelList">लोड हो रहा है...</div>
+  <main class="container">
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Restaurants</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Subscriptions</div>
+        <div class="stat-value" id="statActive" style="color: #16a34a;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Inactive / Suspended</div>
+        <div class="stat-value" id="statInactive" style="color: #dc2626;">0</div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Register / Update Restaurant</h2>
+          <p class="card-subtitle">Create a tenant profile isolated by <code>hotel_ID</code>.</p>
+        </div>
+
+        <form id="hotelForm">
+          <div class="form-group">
+            <label for="hotelId">Hotel ID</label>
+            <input type="text" id="hotelId" placeholder="hotel_01" required />
+            <span class="hint">Unique tenant ID (spaces convert to underscores).</span>
+          </div>
+
+          <div class="form-group">
+            <label for="hotelName">Restaurant Name</label>
+            <input type="text" id="hotelName" placeholder="Assam Spice Kitchen" required />
+          </div>
+
+          <div class="form-group">
+            <label for="ownerPhone">Owner WhatsApp Number</label>
+            <input type="text" id="ownerPhone" placeholder="919876543210" required />
+            <span class="hint">Include country code without + or spaces.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="isActive">Subscription Status</label>
+            <select id="isActive">
+              <option value="true" selected>Active (Enabled)</option>
+              <option value="false">Inactive (Disabled)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary">Save Restaurant</button>
+        </form>
+        <div id="statusMsg" class="msg"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Registered Tenants</h2>
+          <p class="card-subtitle">Real-time subscription control synced with Firestore.</p>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" id="searchInput" placeholder="Search by name, hotel_ID, or WhatsApp..." />
+          <select id="filterStatus">
+            <option value="all" selected>All Status</option>
+            <option value="active">Active Only</option>
+            <option value="inactive">Inactive Only</option>
+          </select>
+        </div>
+
+        <div id="hotelList" class="hotel-list">
+          <div class="empty-state">Loading restaurants...</div>
+        </div>
+      </section>
     </div>
-  </div>
+  </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
@@ -154,6 +462,14 @@
     const hotelForm = document.getElementById("hotelForm");
     const statusMsg = document.getElementById("statusMsg");
     const hotelList = document.getElementById("hotelList");
+    const searchInput = document.getElementById("searchInput");
+    const filterStatus = document.getElementById("filterStatus");
+
+    const statTotal = document.getElementById("statTotal");
+    const statActive = document.getElementById("statActive");
+    const statInactive = document.getElementById("statInactive");
+
+    let allHotels = [];
 
     hotelForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -164,8 +480,8 @@
 
       if (!rawId) return;
 
-      statusMsg.style.color = "#0b57d0";
-      statusMsg.textContent = "सेव हो रहा है...";
+      statusMsg.style.color = "#2563eb";
+      statusMsg.textContent = "Saving tenant...";
 
       try {
         await setDoc(doc(db, "hotels", rawId), {
@@ -176,54 +492,100 @@
           updatedAt: new Date().toISOString()
         });
 
-        statusMsg.style.color = "#137333";
-        statusMsg.textContent = `रेस्टोरेंट "${name}" (${rawId}) सेव हो गया!`;
+        statusMsg.style.color = "#16a34a";
+        statusMsg.textContent = `Saved "${name}" (${rawId}).`;
         hotelForm.reset();
       } catch (err) {
-        statusMsg.style.color = "#c5221f";
-        statusMsg.textContent = "एरर: " + err.message;
+        statusMsg.style.color = "#dc2626";
+        statusMsg.textContent = "Error: " + err.message;
       }
     });
 
-    onSnapshot(hotelsRef, (snapshot) => {
-      if (snapshot.empty) {
-        hotelList.innerHTML = "<p>अभी कोई रेस्टोरेंट नहीं जोड़ा गया है।</p>";
+    function renderHotels() {
+      const query = searchInput.value.trim().toLowerCase();
+      const statusFilter = filterStatus.value;
+
+      const totalCount = allHotels.length;
+      const activeCount = allHotels.filter((h) => Boolean(h.active)).length;
+      const inactiveCount = totalCount - activeCount;
+
+      statTotal.textContent = totalCount;
+      statActive.textContent = activeCount;
+      statInactive.textContent = inactiveCount;
+
+      const filtered = allHotels.filter((item) => {
+        const isActive = Boolean(item.active);
+        if (statusFilter === "active" && !isActive) return false;
+        if (statusFilter === "inactive" && isActive) return false;
+
+        if (!query) return true;
+        const id = (item.hotel_ID || item.id || "").toLowerCase();
+        const name = (item.name || "").toLowerCase();
+        const wa = (item.whatsapp || "").toLowerCase();
+        return id.includes(query) || name.includes(query) || wa.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        hotelList.innerHTML = `<div class="empty-state">No matching restaurants found.</div>`;
         return;
       }
 
       hotelList.innerHTML = "";
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        const id = data.hotel_ID || docSnap.id;
+      filtered.forEach((data) => {
+        const id = data.hotel_ID || data.id;
         const isActive = Boolean(data.active);
 
-        const div = document.createElement("div");
-        div.className = "hotel-item";
-        div.innerHTML = `
-          <div><strong>${data.name || id}</strong> — <code>${id}</code></div>
-          <div style="margin-top:6px;">
-            <span class="${isActive ? "badge-active" : "badge-inactive"}">
-              ${isActive ? "ACTIVE (true)" : "INACTIVE (false)"}
+        const card = document.createElement("div");
+        card.className = "hotel-card";
+        card.innerHTML = `
+          <div class="hotel-top">
+            <div>
+              <h3 class="hotel-name">${data.name || id}</h3>
+              <span class="hotel-id">${id}</span>
+            </div>
+            <span class="badge ${isActive ? "active" : "inactive"}">
+              ${isActive ? "Active" : "Inactive"}
             </span>
           </div>
-          <div style="margin-top:6px; font-size:14px;">WhatsApp: ${data.whatsapp || "N/A"}</div>
-          <button class="toggle-btn" data-id="${id}" data-active="${isActive}">
-            ${isActive ? "Deactivate करें (false)" : "Activate करें (true)"}
-          </button>
+          <div class="hotel-meta">
+            <span><strong>WhatsApp:</strong> ${data.whatsapp || "N/A"}</span>
+            <span><strong>Flag:</strong> active = ${isActive}</span>
+          </div>
+          <div class="hotel-actions">
+            <button class="btn-toggle" type="button">
+              ${isActive ? "Set Inactive (false)" : "Set Active (true)"}
+            </button>
+          </div>
         `;
 
-        const btn = div.querySelector(".toggle-btn");
-        btn.addEventListener("click", async () => {
-          const nextState = !isActive;
-          await updateDoc(doc(db, "hotels", id), {
-            active: nextState,
-            updatedAt: new Date().toISOString()
-          });
+        const toggleBtn = card.querySelector(".btn-toggle");
+        toggleBtn.addEventListener("click", async () => {
+          toggleBtn.disabled = true;
+          try {
+            await updateDoc(doc(db, "hotels", id), {
+              active: !isActive,
+              updatedAt: new Date().toISOString()
+            });
+          } finally {
+            toggleBtn.disabled = false;
+          }
         });
 
-        hotelList.appendChild(div);
+        hotelList.appendChild(card);
       });
+    }
+
+    searchInput.addEventListener("input", renderHotels);
+    filterStatus.addEventListener("change", renderHotels);
+
+    onSnapshot(hotelsRef, (snapshot) => {
+      allHotels = snapshot.docs.map((docSnap) => ({
+        id: docSnap.id,
+        ...docSnap.data()
+      }));
+      renderHotels();
     });
   </script>
 </body>
 </html>
+
