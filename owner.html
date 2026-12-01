@@ -377,22 +377,8 @@
     </div>
   </main>
 
-  <script>
-    // Immediate feedback if module script fails to load
-    window.__ownerReady = false;
-    setTimeout(() => {
-      if (!window.__ownerReady) {
-        const st = document.getElementById("tenantStatus");
-        if (st && st.textContent.includes("Verifying tenant")) {
-          st.className = "banner error";
-          st.innerHTML = "Firebase script did not finish loading. Check internet connection or browser shields/ad-blocker and reload.";
-        }
-      }
-    }, 8000);
-  </script>
-
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
       getFirestore,
       collection,
@@ -404,9 +390,7 @@
       onSnapshot,
       query,
       orderBy
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-
-    window.__ownerReady = true;
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBvLeJCDivZ2ZTkFUBTIrPkWFyHMzstOfg",
@@ -532,4 +516,20 @@
         if (availVal === "available" && !isAvail) return false;
         if (availVal === "unavailable" && isAvail) return false;
         if (!qText) return true;
-        return (item.name || "").toLowerCase().includes(qText) || (item.description || "").toL
+        return (item.name || "").toLowerCase().includes(qText) || (item.description || "").toLowerCase().includes(qText);
+      });
+
+      if (filtered.length === 0) {
+        menuList.innerHTML = `<div class="empty-state">No matching menu items found for <code>${currentHotelId}</code>.</div>`;
+        return;
+      }
+
+      menuList.innerHTML = "";
+      filtered.forEach((item) => {
+        const isAvail = item.available !== false;
+        const div = document.createElement("div");
+        div.className = "menu-item";
+        div.innerHTML = `
+          <div class="menu-top">
+            <div>
+              <h3 class="men
