@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner Dashboard</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--text:#1d1f23;--muted:#6b7280;--primary:#e8590c;--border:#e5e7eb;--ok:#16a34a;--bad:#dc2626}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:var(--primary);color:#fff;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  header h1{margin:0;font-size:18px}
+  .hotel-switch{display:flex;gap:6px}
+  .hotel-switch input{padding:7px 10px;border-radius:8px;border:none;width:150px}
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+  h2{margin:0 0 12px;font-size:16px}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font:inherit;background:#fff}
+  textarea{min-height:70px;resize:vertical}
+  button{background:var(--primary);color:#fff;border:none;padding:9px 14px;border-radius:8px;font:inherit;cursor:pointer}
+  button.secondary{background:#e5e7eb;color:var(--text)}
+  button.danger{background:var(--bad)}
+  button.small{padding:5px 10px;font-size:13px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.row{grid-template-columns:1fr}}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(max-width:560px){.stats{grid-template-columns:1fr}}
+  .stat{background:var(--bg);border-radius:10px;padding:12px}
+  .stat .k{font-size:12px;color:var(--muted)}
+  .stat .v{font-size:22px;font-weight:700;margin-top:4px}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}
+  .tabs button{background:#e5e7eb;color:var(--text)}
+  .tabs button.active{background:var(--primary);color:#fff}
+  .dish{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+  .dish:first-child{border-top:none}
+  .dish img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#eee}
+  .dish .info{flex:1;min-width:0}
+  .dish .name{font-weight:600}
+  .dish .meta{font-size:13px;color:var(--muted)}
+  .badge{font-size:11px;padding:2px 8px;border-radius:99px;color:#fff}
+  .badge.on{background:var(--ok)}.badge.off{background:var(--bad)}
+  .preview{max-width:140px;max-height:140px;margin-top:8px;border-radius:8px;display:block}
+  .order{padding:10px 0;border-top:1px solid var(--border);font-size:14px}
+  .order:first-child{border-top:none}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:8px;display:none}
+  .link{word-break:break-all;font-size:13px;color:var(--primary)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍽️ Owner Dashboard</h1>
+  <div class="hotel-switch">
+    <input id="hotelInput" placeholder="Hotel ID">
+    <button class="secondary small" onclick="switchHotel()">Switch</button>
+  </div>
+</header>
+
+<main>
+  <!-- Accounts -->
+  <section class="card">
+    <h2>Accounts</h2>
+    <div class="tabs">
+      <button id="tabAll" class="active" onclick="setFilter('all')">All Time</button>
+      <button id="tabToday" onclick="setFilter('today')">Today</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">Total Sales / Amount</div><div class="v" id="sTotal">₹0</div></div>
+      <div class="stat"><div class="k">Online / UPI Received</div><div class="v" id="sOnline">₹0</div></div>
+      <div class="stat"><div class="k">Cash Received</div><div class="v" id="sCash">₹0</div></div>
+    </div>
+    <h2 style="margin-top:18px">Recent Orders</h2>
+    <div id="orders"></div>
+  </section>
+
+  <!-- Settings -->
+  <section class="card">
+    <h2>Restaurant Settings</h2>
+    <div class="row">
+      <div><label>Restaurant Name</label><input id="setName"></div>
+      <div><label>WhatsApp Number (with country code, e.g. 919876543210)</label><input id="setWa" inputmode="numeric"></div>
+      <div><label>UPI ID</label><input id="setUpi" placeholder="name@bank"></div>
+      <div><label>Google Review Link</label><input id="setReview" placeholder="https://g.page/r/..."></div>
+    </div>
+    <label>UPI QR Code Image (auto-compressed)</label>
+    <input type="file" id="setQr" accept="image/*">
+    <img id="qrPreview" class="preview" style="display:none">
+    <label>Menu Status</label>
+    <select id="setStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+    <p style="margin-top:14px"><button onclick="saveSettings()">Save Settings</button></p>
+    <div class="link" id="customerLink"></div>
+  </section>
+
+  <!-- Menu -->
+  <section class="card">
+    <h2 id="formTitle">Add Dish</h2>
+    <div class="row">
+      <div><label>Dish Name</label><input id="dName"></div>
+      <div><label>Price (₹)</label><input id="dPrice" type="number" min="0"></div>
+      <div><label>Category</label><input id="dCat" list="catList" placeholder="e.g. Starters"><datalist id="catList"></datalist></div>
+      <div><label>Availability</label><select id="dAvail"><option value="true">Available</option><option value="false">Not Available</option></select></div>
+    </div>
+    <label>Description</label><textarea id="dDesc"></textarea>
+    <label>Dish Photo (auto-compressed)</label>
+    <input type="file" id="dImg" accept="image/*">
+    <img id="dPreview" class="preview" style="display:none">
+    <p style="margin-top:14px">
+      <button onclick="saveDish()">Save Dish</button>
+      <button class="secondary" onclick="resetForm()">Cancel / Clear</button>
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Menu Items</h2>
+    <div id="dishList"></div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBvLeJCDivZ2ZTkFUBTIrPkWFyHMzstOfg",
+  authDomain: "my-restaurant-app-f2d67.firebaseapp.com",
+  projectId: "my-restaurant-app-f2d67",
+  storageBucket: "my-restaurant-app-f2d67.firebasestorage.app",
+  messagingSenderId: "5277773314",
+  appId: "1:5277773314:web:cf5162757231943246411b",
+  measurementId: "G-PKB517FZQJ"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
+// Resize + compress an image file to a JPEG data URL
+function compressImage(file, maxSize, quality){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = e => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        let {width:w, height:h} = img;
+        const scale = Math.min(1, maxSize / Math.max(w, h));
+        w = Math.round(w * scale); h = Math.round(h * scale);
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ---------- Multi-hotel ---------- */
+const params = new URLSearchParams(location.search);
+let hotelId = (params.get('hotel') || localStorage.getItem('hotelId') || 'default').trim().toLowerCase();
+localStorage.setItem('hotelId', hotelId);
+$('hotelInput').value = hotelId;
+
+function switchHotel(){
+  const v = $('hotelInput').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'');
+  if(!v){toast('Enter a valid Hotel ID');return}
+  localStorage.setItem('hotelId', v);
+  location.href = location.pathname + '?hotel=' + encodeURIComponent(v);
+}
+
+const hotelRef = db.collection('hotels').doc(hotelId);
+const dishesRef = hotelRef.collection('dishes');
+const ordersRef = hotelRef.collection('orders');
+
+/* ---------- Settings ---------- */
+let qrData = '';
+$('setQr').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  qrData = await compressImage(f, 500, 0.7);
+  $('qrPreview').src = qrData; $('qrPreview').style.display = 'block';
+});
+
+async function loadSettings(){
+  const snap = await hotelRef.get();
+  const s = snap.exists ? snap.data() : {};
+  $('setName').value = s.name || '';
+  $('setWa').value = s.whatsapp || '';
+  $('setUpi').value = s.upiId || '';
+  $('setReview').value = s.reviewLink || '';
+  $('setStatus').value = s.status || 'active';
+  qrData = s.upiQr || '';
+  if(qrData){$('qrPreview').src = qrData; $('qrPreview').style.display = 'block'}
+  const base = location.href.replace(/owner\.html.*$/, '');
+  $('customerLink').textContent = 'Customer menu link: ' + base + 'index.html?hotel=' + hotelId;
+}
+
+async function saveSettings(){
+  try{
+    await hotelRef.set({
+      name: $('setName').value.trim(),
+      whatsapp: $('setWa').value.replace(/\D/g,''),
+      upiId: $('setUpi').value.trim(),
+      reviewLink: $('setReview').value.trim(),
+      status: $('setStatus').value,
+      upiQr: qrData,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, {merge:true});
+    toast('Settings saved ✅');
+  }catch(err){console.error(err);toast('Error saving settings')}
+}
+
+/* ---------- Accounts ---------- */
+let filter = 'all', allOrders = [];
+function setFilter(f){
+  filter = f;
+  $('tabAll').classList.toggle('active', f==='all');
+  $('tabToday').classList.toggle('active', f==='today');
+  renderAccounts();
+}
+function renderAccounts(){
+  const list = filter==='today' ? allOrders.filter(o => o.dateKey === todayKey()) : allOrders;
+  let total=0, online=0, cash=0;
+  list.forEach(o => {
+    const t = Number(o.total)||0;
+    total += t;
+    if(o.payment === 'Online') online += t; else cash += t;
+  });
+  $('sTotal').textContent = money(total);
+  $('sOnline').textContent = money(online);
+  $('sCash').textContent = money(cash);
+
+  $('orders').innerHTML = list.slice(0,30).map(o => `
+    <div class="order">
+      <b>${esc(o.orderType)} ${esc(o.orderNumber)}</b> · ${money(o.total)} · ${esc(o.payment)}
+      <span style="float:right;color:var(--muted);font-size:12px">${o.createdAt ? o.createdAt.toDate().toLocaleString() : ''}</span>
+      <div style="color:var(--muted);font-size:13px">${(o.items||[]).map(i => esc(i.name)+' × '+i.qty).join(', ')}</div>
+    </div>`).join('') || '<div style="color:var(--muted)">No orders yet.</div>';
+}
+ordersRef.orderBy('createdAt','desc').onSnapshot(snap => {
+  allOrders = snap.docs.map(d => ({id:d.id, ...d.data()}));
+  renderAccounts();
+}, err => console.error(err));
+
+/* ---------- Menu management ---------- */
+let editingId = null, dishImg = '', dishes = [];
+
+$('dImg').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  dishImg = await compressImage(f, 700, 0.65);
+  $('dPreview').src = dishImg; $('dPreview').style.display = 'block';
+});
+
+function resetForm(){
+  editingId = null; dishImg = '';
+  ['dName','dPrice','dCat','dDesc'].forEach(i => $(i).value = '');
+  $('dAvail').value = 'true'; $('dImg').value = '';
+  $('dPreview').style.display = 'none';
+  $('formTitle').textContent = 'Add Dish';
+}
+
+async function saveDish(){
+  const name = $('dName').value.trim();
+  const price = parseFloat($('dPrice').value);
+  if(!name || isNaN(price)){toast('Name and price are required');return}
+  const data = {
+    name, price,
+    category: $('dCat').value.trim() || 'Others',
+    available: $('dAvail').value === 'true',
+    description: $('dDesc').value.trim(),
+    image: dishImg
+  };
+  try{
+    if(editingId){ await dishesRef.doc(editingId).set(data, {merge:true}); }
+    else { data.createdAt = firebase.firestore.FieldValue.serverTimestamp(); await dishesRef.add(data); }
+    toast('Dish saved ✅'); resetForm();
+  }catch(err){console.error(err);toast('Error saving dish (photo may be too large)')}
+}
+
+function editDish(id){
+  const d = dishes.find(x => x.id === id); if(!d) return;
+  editingId = id; dishImg = d.image || '';
+  $('dName').value = d.name; $('dPrice').value = d.price;
+  $('dCat').value = d.category || ''; $('dDesc').value = d.description || '';
+  $('dAvail').value = String(d.available !== false);
+  if(dishImg){$('dPreview').src = dishImg; $('dPreview').style.display='block'} else $('dPreview').style.display='none';
+  $('formTitle').textContent = 'Edit Dish';
+  window.scrollTo({top: $('formTitle').offsetTop - 80, behavior:'smooth'});
+}
+
+async function deleteDish(id){
+  if(!confirm('Delete this dish?')) return;
+  await dishesRef.doc(id).delete();
+  toast('Dish deleted');
+}
+
+dishesRef.onSnapshot(snap => {
+  dishes = snap.docs.map(d => ({id:d.id, ...d.data()}));
+  dishes.sort((a,b) => (a.category||'').localeCompare(b.category||'') || a.name.localeCompare(b.name));
+  $('catList').innerHTML = [...new Set(dishes.map(d => d.category).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
+  $('dishList').innerHTML = dishes.map(d => `
+    <div class="dish">
+      <img src="${d.image || ''}" alt="">
+      <div class="info">
+        <div class="name">${esc(d.name)} <span class="badge ${d.available!==false?'on':'off'}">${d.available!==false?'Available':'Unavailable'}</span></div>
+        <div class="meta">${money(d.price)} · ${esc(d.category)}</div>
+        <div class="meta">${esc(d.description)}</div>
+      </div>
+      <div>
+        <button class="small" onclick="editDish('${d.id}')">Edit</button>
+        <button class="small danger" onclick="deleteDish('${d.id}')">Delete</button>
+      </div>
+    </div>`).join('') || '<div style="color:var(--muted)">No dishes yet.</div>';
+}, err => console.error(err));
+
+loadSettings();
+</script>
+</body>
+</html>
