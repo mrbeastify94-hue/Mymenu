@@ -102,7 +102,6 @@
       </select>
     </div>
 
-    <!-- Sales & Payment Summary -->
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-label">Total Sales / Amount</div>
@@ -122,7 +121,6 @@
     </div>
 
     <div class="grid-2">
-      <!-- Restaurant Settings -->
       <div class="card">
         <h2>Restaurant Settings</h2>
         <div class="field">
@@ -157,7 +155,6 @@
         <div id="hotelStatusMsg" class="status"></div>
       </div>
 
-      <!-- Add / Edit Dish -->
       <div class="card">
         <h2 id="dishFormTitle">Add New Dish</h2>
         <input id="editingItemId" type="hidden" />
@@ -197,7 +194,6 @@
       </div>
     </div>
 
-    <!-- Menu Items List -->
     <div class="card">
       <h2>Menu Items</h2>
       <div id="ownerMenuList" class="dish-list">
@@ -205,7 +201,6 @@
       </div>
     </div>
 
-    <!-- Recent Orders Log -->
     <div class="card">
       <h2>Recent Orders (Table / Room & Payment)</h2>
       <div id="recentOrdersList" class="orders-list">
@@ -214,19 +209,18 @@
     </div>
   </div>
 
-  <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // Replace with your actual Firebase Web Config if not already set
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_AUTH_DOMAIN",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_STORAGE_BUCKET",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyBvLeJCDivZ2ZTkFUBTIrPkWFyHMzstOfg",
+      authDomain: "my-restaurant-app-f2d67.firebaseapp.com",
+      projectId: "my-restaurant-app-f2d67",
+      storageBucket: "my-restaurant-app-f2d67.firebasestorage.app",
+      messagingSenderId: "5277773314",
+      appId: "1:5277773314:web:cf5162757231943246411b",
+      measurementId: "G-PKB517FZQJ"
     };
 
     let dbInstance = null;
@@ -458,7 +452,8 @@
               </div>
               <div class="dish-actions">
                 <button class="btn-light" type="button" data-edit="${doc.id}">Edit</button>
-                <button class="btn-danger" type="button" data-del="${doc.id}">Delete</button>
+                <button class="btn-danger"
+                 type="button" data-del="${doc.id}">Delete</button>
               </div>
             `;
 
