@@ -164,7 +164,6 @@
     </div>
   </div>
 
-  <!-- Floating Cart Bar -->
   <div id="cartBar" class="cart-bar">
     <div class="cart-bar-inner">
       <div>
@@ -175,7 +174,6 @@
     </div>
   </div>
 
-  <!-- Order Modal -->
   <div id="orderModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
@@ -185,7 +183,6 @@
 
       <div id="modalCartItems" class="cart-items"></div>
 
-      <!-- Table or Room Selector -->
       <span class="section-label">Where should we serve? (Table or Room) *</span>
       <div class="toggle-row">
         <button id="locTableBtn" class="choice-btn active" type="button">Table</button>
@@ -195,7 +192,6 @@
 
       <input id="customerNameInput" class="text-input" type="text" placeholder="Your Name (optional)" />
 
-      <!-- Payment Mode Selector -->
       <span class="section-label">Payment Method</span>
       <div class="toggle-row">
         <button id="payCashBtn" class="choice-btn active" type="button">Cash</button>
@@ -218,19 +214,18 @@
     </div>
   </div>
 
-  <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // Replace with your actual Firebase Web Config if not already set
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_AUTH_DOMAIN",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_STORAGE_BUCKET",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyBvLeJCDivZ2ZTkFUBTIrPkWFyHMzstOfg",
+      authDomain: "my-restaurant-app-f2d67.firebaseapp.com",
+      projectId: "my-restaurant-app-f2d67",
+      storageBucket: "my-restaurant-app-f2d67.firebasestorage.app",
+      messagingSenderId: "5277773314",
+      appId: "1:5277773314:web:cf5162757231943246411b",
+      measurementId: "G-PKB517FZQJ"
     };
 
     if (!firebase.apps.length) {
@@ -244,7 +239,7 @@
     let hotelData = { name: "Restaurant Menu", whatsapp: "", upiId: "", upiQrDataUrl: "", googleReviewUrl: "", active: true };
     let allDishes = [];
     let selectedCategory = "All";
-    let cart = {}; // itemId -> { id, name, price, qty }
+    let cart = {};
     let locationType = "Table";
     let paymentMethod = "cash";
 
@@ -484,12 +479,10 @@
       if (!items.length) return;
 
       const locNum = locationNumberInput.value.trim();
-            if (!locNum) {
+      if (!locNum) {
         orderStatusNote.textContent = `Please enter ${locationType} Number.`;
         orderStatusNote.style.color = "#dc2626";
-        return;
-      }
-
+        return; 
       const cleanPhone = (hotelData.whatsapp || "").replace(/\D/g, "");
       if (!cleanPhone) {
         orderStatusNote.textContent = "Restaurant WhatsApp number is not set.";
@@ -570,3 +563,4 @@
   </script>
 </body>
 </html>
+     
