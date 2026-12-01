@@ -527,6 +527,55 @@
 
     cancelEditBtn.addEventListener("click", resetDishForm);
 
-    saveDishBtn.addEventListener("click", async function () {
+        saveDishBtn.addEventListener("click", async function () {
       const name = dishNameInput.value.trim();
-      const price = Number(dishPriceInput.value
+      const price = Number(dishPriceInput.value);
+      const category = dishCategoryInput.value.trim() || "General";
+      const available = dishAvailSelect.value === "true";
+      const description = dishDescInput.value.trim();
+
+      if (!name || isNaN(price) || dishPriceInput.value.trim() === "") {
+        showStatus(dishStatusMsg, "Please enter Dish Name and Price.", true);
+        return;
+      }
+
+      saveDishBtn.disabled = true;
+      showStatus(dishStatusMsg, "Saving dish...", false);
+
+      const payload = {
+        name: name,
+        price: price,
+        category: category,
+        available: available,
+        description: description,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      try {
+        const database = initDb();
+        const col = database.collection("hotels").doc(currentHotelId).collection("menuItems");
+        if (editingItemId.value) {
+          await col.doc(editingItemId.value).set(payload, { merge: true });
+          showStatus(dishStatusMsg, "Dish updated successfully!", false);
+        } else {
+          payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+          await col.add(payload);
+          showStatus(dishStatusMsg, "Dish saved successfully!", false);
+        }
+        resetDishForm();
+      } catch (err) {
+        showStatus(dishStatusMsg, "Save dish failed: " + err.message, true);
+      } finally {
+        saveDishBtn.disabled = false;
+      }
+    });
+
+    openHotelBtn.addEventListener("click", function () {
+      loadOwnerHotel(ownerHotelInput.value);
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    loadOwnerHotel(params.get("hotel") || "hotel_01");
+  </script>
+</body>
+</html>
