@@ -73,7 +73,6 @@
       padding: 5px 11px;
       border-radius: 999px;
       margin-bottom: 10px;
-      transition: background 0.25s var(--ease), transform 0.25s var(--ease);
     }
 
     .hotel-title {
@@ -437,7 +436,7 @@
   <header class="hero">
     <div class="hero-inner">
       <div class="brand-tag" id="statusPill">Digital Menu</div>
-      <h1 class="hotel-title" id="hotelNameEl">Loading Menu...</h1>
+      <h1 class="hotel-title" id="hotelNameEl">Digital Menu</h1>
       <p class="hotel-sub" id="hotelSubEl">Freshly prepared dishes — order directly on WhatsApp.</p>
     </div>
   </header>
@@ -556,36 +555,25 @@
     let selectedCategory = "All";
     let cart = {};
     let currentGrandTotal = 0;
-    let unsubHotel = null;
-    let unsubMenu = null;
-    let loadTimeout = null;
-
-    function cleanup() {
-      if (loadTimeout) { clearTimeout(loadTimeout); loadTimeout = null; }
-      if (unsubHotel) { unsubHotel(); unsubHotel = null; }
-      if (unsubMenu) { unsubMenu(); unsubMenu = null; }
-      cart = {};
-      renderCartBar();
-    }
 
     function renderCartBar() {
-      const entries = Object.values(cart).filter(function (e) { return e.qty > 0; });
-      const totalQty = entries.reduce(function (sum, e) { return sum + e.qty; }, 0);
-      const totalAmt = entries.reduce(function (sum, e) { return sum + e.qty * Number(e.item.price || 0); }, 0);
+      const entries = Object.values(cart).filter((e) => e.qty > 0);
+      const totalQty = entries.reduce((sum, e) => sum + e.qty, 0);
+      const totalAmt = entries.reduce((sum, e) => sum + e.qty * Number(e.item.price || 0), 0);
 
       if (totalQty === 0) {
         cartBar.classList.add("hidden");
         return;
       }
 
-      cartSummaryText.textContent = totalQty + (totalQty === 1 ? " item" : " items") + " • ₹" + totalAmt;
+      cartSummaryText.textContent = `${totalQty} ${totalQty === 1 ? "item" : "items"} • ₹${totalAmt}`;
       cartBar.classList.remove("hidden");
     }
 
     function addQty(item) {
       if (item.available === false) return;
       if (!cart[item.id]) {
-        cart[item.id] = { item: item, qty: 0 };
+        cart[item.id] = { item, qty: 0 };
       }
       cart[item.id].qty += 1;
       renderCartBar();
@@ -603,18 +591,16 @@
     }
 
     function renderCategoryPills() {
-      const cats = ["All"].concat(
-        Array.from(new Set(allItems.map(function (i) { return (i.category || "General").trim(); }).filter(Boolean))).sort()
-      );
-      if (cats.indexOf(selectedCategory) === -1) selectedCategory = "All";
+      const cats = ["All", ...Array.from(new Set(allItems.map((i) => (i.category || "General").trim()).filter(Boolean))).sort()];
+      if (!cats.includes(selectedCategory)) selectedCategory = "All";
 
       categoryPills.innerHTML = "";
-      cats.forEach(function (cat) {
+      cats.forEach((cat) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "pill" + (cat === selectedCategory ? " active" : "");
         btn.textContent = cat;
-        btn.addEventListener("click", function () {
+        btn.addEventListener("click", () => {
           selectedCategory = cat;
           renderCategoryPills();
           renderMenu();
@@ -625,12 +611,28 @@
 
     function renderMenu() {
       const q = searchBox.value.trim().toLowerCase();
-      const filtered = allItems.filter(function (item) {
+      const filtered = allItems.filter((item) => {
         const cat = (item.category || "General").trim();
         if (selectedCategory !== "All" && cat !== selectedCategory) return false;
         if (!q) return true;
-        return (item.name || "").toLowerCase().indexOf(q) !== -1 ||
-               (item.description || "").toLowerCase().indexOf(q) !== -1;
+        return (item.name || "").toLowerCase().includes(q) ||
+               (item.description || "").toLowerCase().includes(q);
       });
 
-      if (filtered
+      if (filtered.length === 0) {
+        menuContainer.innerHTML = '<div class="notice">No dishes available in this menu right now.</div>';
+        return;
+      }
+
+      const grouped = {};
+      filtered.forEach((item) => {
+        const cat = (item.category || "General").trim();
+        if (!grouped[cat]) grouped[cat] = [];
+        grouped[cat].push(item);
+      });
+
+      menuContainer.innerHTML = "";
+      Object.keys(grouped).sort().forEach((cat) => {
+        const heading = document.createElement("div");
+        heading.className = "section-heading";
+        he
