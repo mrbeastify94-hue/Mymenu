@@ -33,7 +33,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(116px + var(--safe-bottom));
+      padding-bottom: calc(124px + var(--safe-bottom));
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
     }
@@ -90,6 +90,24 @@
       animation: fadeSlideUp 0.6s var(--ease) both;
     }
 
+    .review-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      background: #ffffff;
+      color: #0f172a;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      transition: transform 0.18s var(--ease);
+    }
+
+    .review-btn:hover { transform: translateY(-1px); }
+
     .container { max-width: 860px; margin: -14px auto 0; padding: 0 16px; }
 
     .panel {
@@ -112,7 +130,6 @@
       font-size: 16px;
       background: var(--surface-2);
       color: var(--text);
-      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s var(--ease);
     }
 
     .search-box:focus {
@@ -146,13 +163,10 @@
       transition: all 0.22s var(--ease);
     }
 
-    .pill:hover { transform: translateY(-1px); border-color: #94a3b8; }
-    .pill:active { transform: scale(0.96); }
     .pill.active {
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
     }
 
     .section-heading {
@@ -180,17 +194,11 @@
       justify-content: space-between;
       gap: 12px;
       animation: fadeSlideUp 0.45s var(--ease) both;
-      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.25s var(--ease);
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
     }
 
-    .dish-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 16px 30px -8px rgba(15, 23, 42, 0.11), 0 6px 12px -6px rgba(15, 23, 42, 0.06);
-      border-color: #cbd5e1;
-    }
-
+    .dish-card:hover { transform: translateY(-3px); }
     .dish-card.unavailable { opacity: 0.65; background: #f8fafc; }
-    .dish-card.unavailable:hover { transform: none; box-shadow: var(--shadow); }
 
     .dish-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .dish-name { margin: 0; font-size: 16px; font-weight: 700; }
@@ -226,16 +234,8 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.18s var(--ease), background 0.2s var(--ease), box-shadow 0.2s var(--ease);
     }
 
-    .add-btn:hover:not(:disabled) {
-      background: #1e293b;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
-    }
-
-    .add-btn:active:not(:disabled) { transform: scale(0.95); }
     .add-btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
 
     .qty-box {
@@ -246,7 +246,6 @@
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 3px 6px;
-      animation: popIn 0.22s var(--ease) both;
     }
 
     .qty-btn {
@@ -258,11 +257,8 @@
       font-weight: 800;
       cursor: pointer;
       color: #0f172a;
-      transition: transform 0.15s var(--ease), background 0.15s var(--ease);
     }
 
-    .qty-btn:hover { background: #e2e8f0; }
-    .qty-btn:active { transform: scale(0.9); }
     .qty-num { font-size: 13.5px; font-weight: 800; min-width: 16px; text-align: center; }
 
     .notice {
@@ -278,6 +274,16 @@
 
     .notice.error { border-color: #fecaca; background: #fff5f5; color: var(--danger-text); }
 
+    .footer-card {
+      margin-top: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
     .cart-bar {
       position: fixed;
       left: 0;
@@ -288,7 +294,6 @@
       padding: 12px 16px calc(12px + var(--safe-bottom));
       z-index: 30;
       box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.22);
-      animation: fadeSlideUp 0.35s var(--ease) both;
     }
 
     .cart-inner {
@@ -313,16 +318,9 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.18s var(--ease), background 0.2s var(--ease), box-shadow 0.2s var(--ease);
     }
 
-    .wa-btn:hover {
-      background: var(--wa-hover);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.28);
-    }
-
-    .wa-btn:active { transform: scale(0.96); }
+    .wa-btn:hover { background: var(--wa-hover); }
 
     .modal-backdrop {
       position: fixed;
@@ -335,7 +333,6 @@
       justify-content: center;
       z-index: 40;
       padding: 12px 12px calc(12px + var(--safe-bottom));
-      animation: fadeIn 0.22s var(--ease) both;
     }
 
     @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
@@ -372,13 +369,6 @@
       border-radius: 10px;
       font-size: 16px;
       background: #fff;
-      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
-    }
-
-    .field input:focus, .field select:focus {
-      outline: none;
-      border-color: #0f172a;
-      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
     }
 
     .upi-box {
@@ -388,7 +378,19 @@
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
       font-size: 13px;
-      animation: fadeSlideUp 0.25s var(--ease) both;
+      text-align: center;
+    }
+
+    .upi-qr-img {
+      display: block;
+      margin: 10px auto 6px;
+      width: 170px;
+      height: 170px;
+      object-fit: contain;
+      background: #fff;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
     }
 
     .upi-link-btn {
@@ -397,14 +399,11 @@
       background: #2563eb;
       color: #fff;
       text-decoration: none;
-      padding: 8px 12px;
+      padding: 8px 14px;
       border-radius: 9px;
       font-size: 12.5px;
       font-weight: 700;
-      transition: transform 0.18s var(--ease), background 0.2s var(--ease);
     }
-
-    .upi-link-btn:hover { background: #1d4ed8; transform: translateY(-1px); }
 
     .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
 
@@ -416,17 +415,6 @@
       background: #fff;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s var(--ease), transform 0.15s var(--ease);
-    }
-
-    .btn-cancel:hover { background: #f8fafc; }
-    .btn-cancel:active { transform: scale(0.97); }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
     }
 
     .hidden { display: none !important; }
@@ -438,6 +426,7 @@
       <div class="brand-tag" id="statusPill">Digital Menu</div>
       <h1 class="hotel-title" id="hotelNameEl">Digital Menu</h1>
       <p class="hotel-sub" id="hotelSubEl">Freshly prepared dishes — order directly on WhatsApp.</p>
+      <a id="headerReviewBtn" class="review-btn hidden" href="#" target="_blank" rel="noopener">★ Leave a Google Review</a>
     </div>
   </header>
 
@@ -458,6 +447,12 @@
 
     <div id="noticeBox" class="notice">Loading restaurant menu...</div>
     <div id="menuContainer"></div>
+
+    <div id="bottomReviewCard" class="footer-card hidden">
+      <div style="font-size:14px;font-weight:800;">Enjoyed the food?</div>
+      <div style="font-size:12.5px;color:#64748b;margin-top:4px;">Share your feedback on Google to support us.</div>
+      <a id="bottomReviewBtn" class="review-btn" style="background:#0f172a;color:#fff;" href="#" target="_blank" rel="noopener">★ Rate Us on Google</a>
+    </div>
   </main>
 
   <div id="cartBar" class="cart-bar hidden">
@@ -479,12 +474,13 @@
         <label for="paymentMethodSelect">Payment Method</label>
         <select id="paymentMethodSelect">
           <option value="Pay at Counter / Delivery" selected>Pay at Counter / Delivery</option>
-          <option value="UPI (Paid / Paying via UPI)">UPI (GPay / PhonePe / Paytm)</option>
+          <option value="UPI (Paid / Paying via UPI)">UPI (QR Code / GPay / PhonePe / Paytm)</option>
         </select>
       </div>
 
       <div id="upiInfoBox" class="upi-box hidden">
         <div id="upiDetailsText"></div>
+        <img id="upiQrDisplayImg" class="upi-qr-img hidden" src="" alt="Restaurant UPI QR Code" />
         <a id="upiPayLink" class="upi-link-btn hidden" href="#">Pay Now via UPI App</a>
       </div>
 
@@ -526,6 +522,10 @@
     const hotelNameEl = document.getElementById("hotelNameEl");
     const hotelSubEl = document.getElementById("hotelSubEl");
     const statusPill = document.getElementById("statusPill");
+    const headerReviewBtn = document.getElementById("headerReviewBtn");
+    const bottomReviewCard = document.getElementById("bottomReviewCard");
+    const bottomReviewBtn = document.getElementById("bottomReviewBtn");
+
     const hotelPickerPanel = document.getElementById("hotelPickerPanel");
     const manualHotelInput = document.getElementById("manualHotelInput");
     const loadManualBtn = document.getElementById("loadManualBtn");
@@ -543,6 +543,7 @@
     const paymentMethodSelect = document.getElementById("paymentMethodSelect");
     const upiInfoBox = document.getElementById("upiInfoBox");
     const upiDetailsText = document.getElementById("upiDetailsText");
+    const upiQrDisplayImg = document.getElementById("upiQrDisplayImg");
     const upiPayLink = document.getElementById("upiPayLink");
     const customerNameInput = document.getElementById("customerNameInput");
     const customerNoteInput = document.getElementById("customerNoteInput");
@@ -566,6 +567,19 @@
           function (err) { clearTimeout(timer); reject(err); }
         );
       });
+    }
+
+    function applyReviewLinks(data) {
+      const url = data && data.googleReviewUrl ? String(data.googleReviewUrl).trim() : "";
+      if (url) {
+        headerReviewBtn.href = url;
+        bottomReviewBtn.href = url;
+        headerReviewBtn.classList.remove("hidden");
+        bottomReviewCard.classList.remove("hidden");
+      } else {
+        headerReviewBtn.classList.add("hidden");
+        bottomReviewCard.classList.add("hidden");
+      }
     }
 
     function renderCartBar() {
@@ -629,256 +643,4 @@
         const cat = (item.category || "General").trim();
         if (selectedCategory !== "All" && cat !== selectedCategory) return false;
         if (!q) return true;
-        return (item.name || "").toLowerCase().indexOf(q) !== -1 ||
-               (item.description || "").toLowerCase().indexOf(q) !== -1;
-      });
-
-      if (filtered.length === 0) {
-        menuContainer.innerHTML = '<div class="notice">No dishes available in this menu right now.</div>';
-        return;
-      }
-
-      const grouped = {};
-      filtered.forEach(function (item) {
-        const cat = (item.category || "General").trim();
-        if (!grouped[cat]) grouped[cat] = [];
-        grouped[cat].push(item);
-      });
-
-      menuContainer.innerHTML = "";
-      Object.keys(grouped).sort().forEach(function (cat) {
-        const heading = document.createElement("div");
-        heading.className = "section-heading";
-        heading.innerHTML = "<span>" + cat + "</span><span>" + grouped[cat].length + "</span>";
-        menuContainer.appendChild(heading);
-
-        const grid = document.createElement("div");
-        grid.className = "dish-grid";
-
-        grouped[cat].forEach(function (item, index) {
-          const isAvail = item.available !== false;
-          const inCartQty = cart[item.id] ? cart[item.id].qty : 0;
-
-          const card = document.createElement("div");
-          card.className = "dish-card" + (!isAvail ? " unavailable" : "");
-          card.style.animationDelay = Math.min(index * 45, 270) + "ms";
-
-          let actionHtml = "";
-          if (!isAvail) {
-            actionHtml = '<button type="button" class="add-btn" disabled>Out of Stock</button>';
-          } else if (inCartQty > 0) {
-            actionHtml =
-              '<div class="qty-box">' +
-                '<button type="button" class="qty-btn dec">−</button>' +
-                '<span class="qty-num">' + inCartQty + '</span>' +
-                '<button type="button" class="qty-btn inc">+</button>' +
-              '</div>';
-          } else {
-            actionHtml = '<button type="button" class="add-btn add-new">+ Add</button>';
-          }
-
-          card.innerHTML =
-            "<div>" +
-              '<div class="dish-top">' +
-                '<h3 class="dish-name">' + (item.name || "Untitled Dish") + "</h3>" +
-                '<div class="dish-price">₹' + Number(item.price || 0) + "</div>" +
-              "</div>" +
-              (item.description ? '<p class="dish-desc">' + item.description + "</p>" : "") +
-            "</div>" +
-            '<div class="dish-bottom">' +
-              '<span class="badge ' + (isAvail ? "ok" : "no") + '">' + (isAvail ? "Available" : "Sold Out") + "</span>" +
-              actionHtml +
-            "</div>";
-
-          const addNewBtn = card.querySelector(".add-new");
-          if (addNewBtn) addNewBtn.addEventListener("click", function () { addQty(item); });
-
-          const incBtn = card.querySelector(".inc");
-          if (incBtn) incBtn.addEventListener("click", function () { addQty(item); });
-
-          const decBtn = card.querySelector(".dec");
-          if (decBtn) decBtn.addEventListener("click", function () { decQty(item.id); });
-
-          grid.appendChild(card);
-        });
-
-        menuContainer.appendChild(grid);
-      });
-    }
-
-    function updateUpiBox() {
-      if (paymentMethodSelect.value !== "UPI (Paid / Paying via UPI)") {
-        upiInfoBox.classList.add("hidden");
-        return;
-      }
-
-      upiInfoBox.classList.remove("hidden");
-      const upiId = activeHotelData && activeHotelData.upiId ? String(activeHotelData.upiId).trim() : "";
-      const payeeName = encodeURIComponent((activeHotelData && activeHotelData.name) || activeHotelId || "Restaurant");
-
-      if (upiId) {
-        upiDetailsText.innerHTML = "UPI ID: <strong>" + upiId + "</strong> • Amount: <strong>₹" + currentGrandTotal + "</strong>";
-        upiPayLink.href = "upi://pay?pa=" + encodeURIComponent(upiId) + "&pn=" + payeeName + "&am=" + currentGrandTotal + "&cu=INR";
-        upiPayLink.classList.remove("hidden");
-      } else {
-        upiDetailsText.innerHTML = "Pay <strong>₹" + currentGrandTotal + "</strong> via UPI and mention payment details in your WhatsApp order.";
-        upiPayLink.classList.add("hidden");
-      }
-    }
-
-    async function loadHotel(rawId) {
-      cart = {};
-      renderCartBar();
-
-      const hotelId = String(rawId || "").trim().toLowerCase().replace(/\s+/g, "_");
-      if (!hotelId) {
-        hotelNameEl.textContent = "Restaurant Digital Menu";
-        hotelSubEl.textContent = "Enter a Hotel ID to view the live menu.";
-        hotelPickerPanel.classList.remove("hidden");
-        menuControls.classList.add("hidden");
-        menuContainer.innerHTML = "";
-        noticeBox.className = "notice";
-        noticeBox.textContent = "Please enter a valid Hotel ID above (e.g., hotel_01).";
-        noticeBox.classList.remove("hidden");
-        return;
-      }
-
-      activeHotelId = hotelId;
-      hotelPickerPanel.classList.add("hidden");
-      menuControls.classList.add("hidden");
-      menuContainer.innerHTML = "";
-      noticeBox.className = "notice";
-      noticeBox.textContent = "Loading menu for " + hotelId + "...";
-      noticeBox.classList.remove("hidden");
-
-      try {
-        const hotelSnap = await withTimeout(
-          db.collection("hotels").doc(hotelId).get(),
-          6000,
-          "Hotel details"
-        );
-
-        if (!hotelSnap.exists) {
-          activeHotelData = null;
-          hotelNameEl.textContent = "Menu Not Found";
-          statusPill.textContent = "Invalid ID";
-          hotelPickerPanel.classList.remove("hidden");
-          noticeBox.className = "notice error";
-          noticeBox.textContent = "No restaurant found with ID '" + hotelId + "'.";
-          noticeBox.classList.remove("hidden");
-          return;
-        }
-
-        activeHotelData = hotelSnap.data() || {};
-        hotelNameEl.textContent = activeHotelData.name || hotelId;
-        hotelSubEl.textContent = "Live Digital Menu • Direct WhatsApp Ordering";
-
-        if (activeHotelData.active === false) {
-          statusPill.textContent = "Temporarily Closed";
-          noticeBox.className = "notice error";
-          noticeBox.textContent = "This digital menu is currently inactive.";
-          noticeBox.classList.remove("hidden");
-          return;
-        }
-
-        statusPill.textContent = "Open for Orders";
-        const menuSnap = await withTimeout(
-          db.collection("hotels").doc(hotelId).collection("menuItems").get(),
-          6000,
-          "Menu items"
-        );
-
-        allItems = menuSnap.docs.map(function (d) {
-          return Object.assign({ id: d.id }, d.data());
-        });
-
-        renderCategoryPills();
-        noticeBox.classList.add("hidden");
-        menuControls.classList.remove("hidden");
-        renderMenu();
-      } catch (err) {
-        hotelPickerPanel.classList.remove("hidden");
-        noticeBox.className = "notice error";
-        noticeBox.textContent = "Could not load menu: " + err.message;
-        noticeBox.classList.remove("hidden");
-      }
-    }
-
-    openOrderModalBtn.addEventListener("click", function () {
-      const entries = Object.values(cart).filter(function (e) { return e.qty > 0; });
-      if (entries.length === 0) return;
-
-      currentGrandTotal = 0;
-      modalItemsList.innerHTML = "";
-      entries.forEach(function (e) {
-        const lineTotal = e.qty * Number(e.item.price || 0);
-        currentGrandTotal += lineTotal;
-        const row = document.createElement("div");
-        row.className = "cart-row";
-        row.innerHTML =
-          "<div><strong>" + (e.item.name || "Dish") + '</strong><div style="font-size:12px;color:#64748b;">₹' +
-          Number(e.item.price || 0) + " × " + e.qty + "</div></div>" +
-          "<strong>₹" + lineTotal + "</strong>";
-        modalItemsList.appendChild(row);
-      });
-
-      const totalRow = document.createElement("div");
-      totalRow.className = "cart-row";
-      totalRow.innerHTML = '<strong>Total Amount</strong><strong style="font-size:16px;">₹' + currentGrandTotal + "</strong>";
-      modalItemsList.appendChild(totalRow);
-
-      updateUpiBox();
-      orderModal.classList.remove("hidden");
-    });
-
-    paymentMethodSelect.addEventListener("change", updateUpiBox);
-
-    closeModalBtn.addEventListener("click", function () {
-      orderModal.classList.add("hidden");
-    });
-
-    sendWhatsAppBtn.addEventListener("click", function () {
-      const entries = Object.values(cart).filter(function (e) { return e.qty > 0; });
-      if (entries.length === 0 || !activeHotelData) return;
-
-      let phone = String(activeHotelData.whatsapp || "").replace(/\D/g, "");
-      if (phone.length === 10) phone = "91" + phone;
-      if (!phone) {
-        alert("Restaurant WhatsApp number is not configured.");
-        return;
-      }
-
-      const lines = [];
-      lines.push("*New Order — " + (activeHotelData.name || activeHotelId) + "*");
-      if (customerNameInput.value.trim()) lines.push("Customer: " + customerNameInput.value.trim());
-      if (customerNoteInput.value.trim()) lines.push("Note/Table: " + customerNoteInput.value.trim());
-      lines.push("Payment: " + paymentMethodSelect.value);
-      lines.push("");
-
-      let grandTotal = 0;
-      entries.forEach(function (e, idx) {
-        const sub = e.qty * Number(e.item.price || 0);
-        grandTotal += sub;
-        lines.push((idx + 1) + ". " + e.item.name + " x" + e.qty + " — ₹" + sub);
-      });
-
-      lines.push("");
-      lines.push("*Total: ₹" + grandTotal + "*");
-
-      const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(lines.join("\n"));
-      window.open(url, "_blank");
-    });
-
-    loadManualBtn.addEventListener("click", function () {
-      loadHotel(manualHotelInput.value);
-    });
-
-    searchBox.addEventListener("input", renderMenu);
-
-    const params = new URLSearchParams(window.location.search);
-    const startHotel = params.get("hotel") || "hotel_01";
-    manualHotelInput.value = startHotel;
-    loadHotel(startHotel);
-  </script>
-</body>
-</html>
+        return (item.name 
