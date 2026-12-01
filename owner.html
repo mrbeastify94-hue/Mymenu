@@ -2,486 +2,512 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Owner Dashboard — Digital Menu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Dashboard - Digital Menu & Orders</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-2: #f1f5f9;
-      --text: #0f172a;
-      --muted: #64748b;
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5d6a7e;
+      --primary: #16a34a;
+      --primary-dark: #15803d;
+      --blue: #2563eb;
+      --danger: #dc2626;
       --border: #e2e8f0;
-      --accent: #0f172a;
-      --ok-bg: #dcfce7;
-      --ok-text: #166534;
-      --err-bg: #fee2e2;
-      --err-text: #991b1b;
-      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
-      --radius: 16px;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --radius: 14px;
     }
-
-    * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: calc(64px + var(--safe-bottom));
-      overflow-x: hidden;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
+    .container { max-width: 980px; margin: 0 auto; }
     .topbar {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      color: #fff;
-      padding: calc(20px + env(safe-area-inset-top, 0px)) 18px 24px;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between;
     }
-
-    .topbar-inner {
-      max-width: 920px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+    .topbar h1 { font-size: 1.25rem; }
+    .topbar p { font-size: 0.85rem; color: var(--muted); }
+    .hotel-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.95rem; background: #fff; color: var(--text);
     }
-
-    .topbar h1 { margin: 0; font-size: 22px; font-weight: 800; }
-    .topbar p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
-
-    .container { max-width: 920px; margin: 18px auto 0; padding: 0 16px; }
-
+    textarea { min-height: 76px; resize: vertical; }
+    .hotel-bar input { width: 200px; }
+    button {
+      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600;
+      cursor: pointer; font-size: 0.9rem; transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-blue { background: var(--blue); color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; }
+    .btn-light { background: #eef2f6; color: var(--text); }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 1.45rem; font-weight: 800; margin: 4px 0; }
+    .stat-sub { font-size: 0.8rem; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px; }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; margin-bottom: 16px;
     }
-
-    .card h2 { margin: 0 0 14px; font-size: 17px; font-weight: 800; }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
-
-    .field label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 5px;
-      color: #334155;
+    .card h2 { font-size: 1.05rem; margin-bottom: 12px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; color: var(--muted); }
+    .status { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 0.88rem; display: none; }
+    .status.ok { display: block; background: #dcfce7; color: #166534; }
+    .status.err { display: block; background: #fee2e2; color: #991b1b; }
+    .preview-img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; display: none; }
+    .dish-list { display: grid; gap: 10px; }
+    .dish-row {
+      display: flex; gap: 12px; align-items: center; justify-content: space-between;
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: #fafbfd;
     }
-
-    .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 15px;
-      background: #fff;
-      color: var(--text);
-      font-family: inherit;
-    }
-
-    .field input:focus, .field select:focus, .field textarea:focus {
-      outline: none;
-      border-color: #0f172a;
-      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
-    }
-
-    .btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid #cbd5e1; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 8px; }
-
-    .row-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
-
-    .qr-preview-box {
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px;
-      border: 1px dashed #cbd5e1;
-      border-radius: 12px;
-      background: var(--surface-2);
-    }
-
-    .qr-preview-box img {
-      width: 92px;
-      height: 92px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      padding: 4px;
-    }
-
-    .status-msg {
-      margin-top: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 10px 12px;
-      border-radius: 10px;
-    }
-
-    .status-msg.ok { background: var(--ok-bg); color: var(--ok-text); }
-    .status-msg.err { background: var(--err-bg); color: var(--err-text); }
-
-    .menu-list { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
-    @media (min-width: 640px) { .menu-list { grid-template-columns: repeat(2, 1fr); } }
-
-    .item-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .item-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
-    .item-title { margin: 0; font-size: 15px; font-weight: 800; }
-    .item-price { font-weight: 800; font-size: 15px; }
-    .item-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .item-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
-
-    .hidden { display: none !important; }
+    .dish-left { display: flex; gap: 12px; align-items: center; }
+    .dish-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: #e2e8f0; flex-shrink: 0; }
+    .dish-meta { font-size: 0.82rem; color: var(--muted); }
+    .dish-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .orders-list { display: grid; gap: 8px; max-height: 300px; overflow-y: auto; }
+    .order-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.86rem; background: #fafbfd; }
+    .row-flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
+  <div class="container">
+    <div class="topbar">
       <div>
         <h1>Owner Dashboard</h1>
-        <p>Manage restaurant details, UPI QR code, Google Review link & menu items</p>
+        <p id="activeHotelLabel">Active Hotel ID: hotel_01</p>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <input type="text" id="ownerHotelInput" value="hotel_01" placeholder="Hotel ID (e.g., hotel_01)" style="padding:8px 12px;border-radius:10px;border:none;font-size:14px;width:150px;" />
-        <button type="button" id="openHotelBtn" class="btn btn-secondary btn-sm">Load Hotel</button>
-        <a id="viewCustomerMenuLink" href="index.html?hotel=hotel_01" target="_blank" class="btn btn-sm" style="background:#16a34a;text-decoration:none;">View Customer Menu</a>
+      <div class="row-flex">
+        <a id="viewCustomerBtn" class="btn-blue" href="index.html?hotel=hotel_01" target="_blank">View Customer Menu</a>
       </div>
     </div>
-  </header>
 
-  <main class="container">
-    <section class="card">
-      <h2>Restaurant Settings, UPI QR & Google Review</h2>
-      <div class="grid-2">
+    <div class="hotel-bar">
+      <input id="ownerHotelInput" type="text" placeholder="Enter Hotel ID (e.g. hotel_01)" />
+      <button id="openHotelBtn" class="btn-light" type="button">Switch Hotel</button>
+      <select id="statsFilterSelect" style="width:auto;">
+        <option value="all">All Time Summary</option>
+        <option value="today">Today Summary</option>
+      </select>
+    </div>
+
+    <!-- Sales & Payment Summary -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Sales / Amount</div>
+        <div id="totalAmountVal" class="stat-value">₹0</div>
+        <div id="totalOrdersCount" class="stat-sub">0 orders</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Online / UPI Received</div>
+        <div id="onlineAmountVal" class="stat-value">₹0</div>
+        <div id="onlineOrdersCount" class="stat-sub">0 UPI orders</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cash Received</div>
+        <div id="cashAmountVal" class="stat-value">₹0</div>
+        <div id="cashOrdersCount" class="stat-sub">0 Cash orders</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Restaurant Settings -->
+      <div class="card">
+        <h2>Restaurant Settings</h2>
         <div class="field">
           <label for="hotelNameInput">Restaurant / Hotel Name</label>
-          <input type="text" id="hotelNameInput" placeholder="e.g., Royal Kitchen" />
+          <input id="hotelNameInput" type="text" placeholder="e.g. Royal Dining" />
         </div>
-
         <div class="field">
-          <label for="hotelWhatsappInput">WhatsApp Order Number (with or without 91)</label>
-          <input type="text" id="hotelWhatsappInput" placeholder="e.g., 9876543210" />
+          <label for="hotelWhatsappInput">WhatsApp Number (with country code, e.g. 919876543210)</label>
+          <input id="hotelWhatsappInput" type="text" placeholder="919876543210" />
         </div>
-
         <div class="field">
-          <label for="hotelUpiInput">Owner UPI ID</label>
-          <input type="text" id="hotelUpiInput" placeholder="e.g., restaurant@okaxis" />
+          <label for="hotelUpiInput">UPI ID</label>
+          <input id="hotelUpiInput" type="text" placeholder="yourname@okicici" />
         </div>
-
+        <div class="field">
+          <label for="hotelQrInput">UPI QR Code Image (Auto-compressed)</label>
+          <input id="hotelQrInput" type="file" accept="image/*" />
+          <img id="hotelQrPreview" class="preview-img" alt="QR Preview" />
+        </div>
+        <div class="field">
+          <label for="googleReviewInput">Google Review Link</label>
+          <input id="googleReviewInput" type="url" placeholder="https://g.page/r/..." />
+        </div>
         <div class="field">
           <label for="hotelActiveSelect">Menu Status</label>
           <select id="hotelActiveSelect">
-            <option value="true">Active (Open for Orders)</option>
-            <option value="false">Inactive (Temporarily Closed)</option>
+            <option value="true">Active (Open)</option>
+            <option value="false">Inactive (Paused)</option>
           </select>
         </div>
-
-        <div class="field" style="grid-column: 1 / -1;">
-          <label for="googleReviewInput">Google Review Link</label>
-          <input type="url" id="googleReviewInput" placeholder="https://maps.app.goo.gl/..." />
-        </div>
-
-        <div class="field" style="grid-column: 1 / -1;">
-          <label for="upiQrFileInput">Upload Owner UPI QR Code Image</label>
-          <input type="file" id="upiQrFileInput" accept="image/*" />
-          <div id="qrPreviewBox" class="qr-preview-box hidden">
-            <img id="qrPreviewImg" src="" alt="UPI QR Preview" />
-            <div>
-              <div style="font-size:13px;font-weight:700;">Uploaded QR Preview</div>
-              <div style="font-size:12px;color:#64748b;">Click "Save Restaurant Settings" to update customer menu.</div>
-              <button type="button" id="removeQrBtn" class="btn btn-danger btn-sm" style="margin-top:6px;">Remove QR</button>
-            </div>
-          </div>
-        </div>
+        <button id="saveHotelBtn" class="btn-primary" type="button">Save Restaurant Settings</button>
+        <div id="hotelStatusMsg" class="status"></div>
       </div>
 
-      <div class="row-actions">
-        <button type="button" id="saveHotelBtn" class="btn">Save Restaurant Settings</button>
-      </div>
-      <div id="hotelStatusMsg" class="status-msg hidden"></div>
-    </section>
-
-    <section class="card">
-      <h2>Add / Update Menu Dish</h2>
-      <input type="hidden" id="editingItemId" />
-      <div class="grid-2">
+      <!-- Add / Edit Dish -->
+      <div class="card">
+        <h2 id="dishFormTitle">Add New Dish</h2>
+        <input id="editingItemId" type="hidden" />
         <div class="field">
-          <label for="dishNameInput">Dish Name</label>
-          <input type="text" id="dishNameInput" placeholder="e.g., Chicken biryani" />
+          <label for="dishNameInput">Dish Name *</label>
+          <input id="dishNameInput" type="text" placeholder="e.g. Chicken Biryani" />
         </div>
-
         <div class="field">
-          <label for="dishPriceInput">Price (₹)</label>
-          <input type="number" id="dishPriceInput" placeholder="e.g., 600" min="0" />
+          <label for="dishPriceInput">Price (₹) *</label>
+          <input id="dishPriceInput" type="number" min="0" step="1" placeholder="e.g. 250" />
         </div>
-
         <div class="field">
           <label for="dishCategoryInput">Category</label>
-          <input type="text" id="dishCategoryInput" placeholder="e.g., Main menu" />
+          <input id="dishCategoryInput" type="text" placeholder="e.g. Main Course, Starters, Drinks" />
         </div>
-
         <div class="field">
           <label for="dishAvailSelect">Availability</label>
           <select id="dishAvailSelect">
             <option value="true">Available</option>
-            <option value="false">Sold Out</option>
+            <option value="false">Out of Stock</option>
           </select>
         </div>
-
-        <div class="field" style="grid-column: 1 / -1;">
-          <label for="dishDescInput">Short Description (Optional)</label>
-          <input type="text" id="dishDescInput" placeholder="e.g., Served with raita or salan" />
+        <div class="field">
+          <label for="dishPhotoInput">Dish Photo (Auto-compressed)</label>
+          <input id="dishPhotoInput" type="file" accept="image/*" />
+          <img id="dishPhotoPreview" class="preview-img" alt="Dish Preview" />
         </div>
+        <div class="field">
+          <label for="dishDescInput">Description</label>
+          <textarea id="dishDescInput" placeholder="Short description of the dish..."></textarea>
+        </div>
+        <div class="row-flex">
+          <button id="saveDishBtn" class="btn-primary" type="button">Save Dish</button>
+          <button id="cancelEditBtn" class="btn-light hidden" type="button">Cancel Edit</button>
+        </div>
+        <div id="dishStatusMsg" class="status"></div>
       </div>
+    </div>
 
-      <div class="row-actions">
-        <button type="button" id="saveDishBtn" class="btn">Save Dish</button>
-        <button type="button" id="cancelEditBtn" class="btn btn-secondary hidden">Cancel Edit</button>
+    <!-- Menu Items List -->
+    <div class="card">
+      <h2>Menu Items</h2>
+      <div id="ownerMenuList" class="dish-list">
+        <p class="dish-meta">Loading menu items...</p>
       </div>
-      <div id="dishStatusMsg" class="status-msg hidden"></div>
+    </div>
 
-      <div id="ownerMenuList" class="menu-list"></div>
-    </section>
-  </main>
+    <!-- Recent Orders Log -->
+    <div class="card">
+      <h2>Recent Orders (Table / Room & Payment)</h2>
+      <div id="recentOrdersList" class="orders-list">
+        <p class="dish-meta">No orders recorded yet.</p>
+      </div>
+    </div>
+  </div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <script>
+    // Replace with your actual Firebase Web Config if not already set
     const firebaseConfig = {
-      apiKey: "AIzaSyBvLeJCDivZ2ZTkFUBTIrPkWFyHMzstOfg",
-      authDomain: "my-restaurant-app-f2d67.firebaseapp.com",
-      projectId: "my-restaurant-app-f2d67",
-      storageBucket: "my-restaurant-app-f2d67.firebasestorage.app",
-      messagingSenderId: "5277773314",
-      appId: "1:5277773314:web:cf5162757231943246411b",
-      measurementId: "G-PKB517FZQJ"
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
 
-    const ownerHotelInput = document.getElementById("ownerHotelInput");
-    const openHotelBtn = document.getElementById("openHotelBtn");
-    const viewCustomerMenuLink = document.getElementById("viewCustomerMenuLink");
+    let dbInstance = null;
+    let currentHotelId = "hotel_01";
+    let currentQrDataUrl = "";
+    let currentDishPhotoDataUrl = "";
+    let allOrdersCache = [];
+    let unsubHotel = null;
+    let unsubMenu = null;
+    let unsubOrders = null;
+
+    function initDb() {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      if (!dbInstance) {
+        dbInstance = firebase.firestore();
+      }
+      return dbInstance;
+    }
+
+    function showStatus(el, msg, isErr) {
+      el.textContent = msg;
+      el.className = "status " + (isErr ? "err" : "ok");
+    }
+
+    function compressImageFile(file, maxWidth, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
 
     const hotelNameInput = document.getElementById("hotelNameInput");
     const hotelWhatsappInput = document.getElementById("hotelWhatsappInput");
     const hotelUpiInput = document.getElementById("hotelUpiInput");
-    const hotelActiveSelect = document.getElementById("hotelActiveSelect");
+    const hotelQrInput = document.getElementById("hotelQrInput");
+    const hotelQrPreview = document.getElementById("hotelQrPreview");
     const googleReviewInput = document.getElementById("googleReviewInput");
-    const upiQrFileInput = document.getElementById("upiQrFileInput");
-    const qrPreviewBox = document.getElementById("qrPreviewBox");
-    const qrPreviewImg = document.getElementById("qrPreviewImg");
-    const removeQrBtn = document.getElementById("removeQrBtn");
+    const hotelActiveSelect = document.getElementById("hotelActiveSelect");
     const saveHotelBtn = document.getElementById("saveHotelBtn");
     const hotelStatusMsg = document.getElementById("hotelStatusMsg");
 
+    const dishFormTitle = document.getElementById("dishFormTitle");
     const editingItemId = document.getElementById("editingItemId");
     const dishNameInput = document.getElementById("dishNameInput");
     const dishPriceInput = document.getElementById("dishPriceInput");
     const dishCategoryInput = document.getElementById("dishCategoryInput");
     const dishAvailSelect = document.getElementById("dishAvailSelect");
+    const dishPhotoInput = document.getElementById("dishPhotoInput");
+    const dishPhotoPreview = document.getElementById("dishPhotoPreview");
     const dishDescInput = document.getElementById("dishDescInput");
     const saveDishBtn = document.getElementById("saveDishBtn");
     const cancelEditBtn = document.getElementById("cancelEditBtn");
     const dishStatusMsg = document.getElementById("dishStatusMsg");
+
+    const ownerHotelInput = document.getElementById("ownerHotelInput");
+    const openHotelBtn = document.getElementById("openHotelBtn");
+    const activeHotelLabel = document.getElementById("activeHotelLabel");
+    const viewCustomerBtn = document.getElementById("viewCustomerBtn");
     const ownerMenuList = document.getElementById("ownerMenuList");
+    const recentOrdersList = document.getElementById("recentOrdersList");
+    const statsFilterSelect = document.getElementById("statsFilterSelect");
 
-    let db = null;
-    let currentHotelId = "hotel_01";
-    let currentQrDataUrl = "";
-    let unsubOwnerMenu = null;
-
-    function showStatus(el, text, isError) {
-      el.textContent = text;
-      el.className = "status-msg " + (isError ? "err" : "ok");
-      el.classList.remove("hidden");
-    }
-
-    function initDb() {
-      if (db) return db;
-      if (typeof firebase === "undefined" || !firebase.firestore) {
-        throw new Error("Firebase SDK failed to load. Check internet/browser.");
-      }
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-      }
-      db = firebase.firestore();
-      return db;
-    }
-
-    function setQrPreview(dataUrl) {
-      currentQrDataUrl = dataUrl || "";
-      if (currentQrDataUrl) {
-        qrPreviewImg.src = currentQrDataUrl;
-        qrPreviewBox.classList.remove("hidden");
-      } else {
-        qrPreviewImg.src = "";
-        qrPreviewBox.classList.add("hidden");
-      }
-    }
-
-    function compressQrImage(file) {
-      return new Promise(function (resolve, reject) {
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          const img = new Image();
-          img.onload = function () {
-            const maxSide = 360;
-            let w = img.width;
-            let h = img.height;
-            if (w > h && w > maxSide) {
-              h = Math.round((h * maxSide) / w);
-              w = maxSide;
-            } else if (h >= w && h > maxSide) {
-              w = Math.round((w * maxSide) / h);
-              h = maxSide;
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.75));
-          };
-          img.onerror = function () { reject(new Error("Invalid QR image file")); };
-          img.src = ev.target.result;
-        };
-        reader.onerror = function () { reject(new Error("Could not read QR file")); };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    upiQrFileInput.addEventListener("change", async function () {
-      const file = upiQrFileInput.files && upiQrFileInput.files[0];
+    hotelQrInput.addEventListener("change", async function (e) {
+      const file = e.target.files[0];
       if (!file) return;
-      try {
-        const compressed = await compressQrImage(file);
-        setQrPreview(compressed);
-        showStatus(hotelStatusMsg, "QR image ready. Now tap 'Save Restaurant Settings'.", false);
-      } catch (err) {
-        showStatus(hotelStatusMsg, err.message, true);
-      }
+      currentQrDataUrl = await compressImageFile(file, 500, 0.75);
+      hotelQrPreview.src = currentQrDataUrl;
+      hotelQrPreview.style.display = "block";
     });
 
-    removeQrBtn.addEventListener("click", function () {
-      upiQrFileInput.value = "";
-      setQrPreview("");
-      showStatus(hotelStatusMsg, "QR removed. Tap 'Save Restaurant Settings' to update.", false);
+    dishPhotoInput.addEventListener("change", async function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      currentDishPhotoDataUrl = await compressImageFile(file, 640, 0.72);
+      dishPhotoPreview.src = currentDishPhotoDataUrl;
+      dishPhotoPreview.style.display = "block";
     });
 
-    function renderOwnerMenu(items) {
-      ownerMenuList.innerHTML = "";
-      if (!items.length) {
-        ownerMenuList.innerHTML = '<div style="color:#64748b;font-size:13px;">No dishes added yet for ' + currentHotelId + '.</div>';
+    function resetDishForm() {
+      editingItemId.value = "";
+      dishFormTitle.textContent = "Add New Dish";
+      dishNameInput.value = "";
+      dishPriceInput.value = "";
+      dishCategoryInput.value = "";
+      dishAvailSelect.value = "true";
+      dishPhotoInput.value = "";
+      dishDescInput.value = "";
+      currentDishPhotoDataUrl = "";
+      dishPhotoPreview.src = "";
+      dishPhotoPreview.style.display = "none";
+      cancelEditBtn.classList.add("hidden");
+    }
+
+    cancelEditBtn.addEventListener("click", resetDishForm);
+
+    function renderSummaryStats() {
+      const filter = statsFilterSelect.value;
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+      const filtered = allOrdersCache.filter((o) => {
+        if (filter !== "today") return true;
+        const ts = o.createdAt && o.createdAt.toDate ? o.createdAt.toDate().getTime() : 0;
+        return ts >= startOfToday;
+      });
+
+      let totalAmt = 0;
+      let onlineAmt = 0;
+      let cashAmt = 0;
+      let onlineCount = 0;
+      let cashCount = 0;
+
+      filtered.forEach((o) => {
+        const amt = Number(o.totalAmount || 0);
+        const mode = (o.paymentMethod || "").toLowerCase();
+        totalAmt += amt;
+        if (mode === "upi" || mode === "online") {
+          onlineAmt += amt;
+          onlineCount += 1;
+        } else {
+          cashAmt += amt;
+          cashCount += 1;
+        }
+      });
+
+      document.getElementById("totalAmountVal").textContent = "₹" + totalAmt.toLocaleString("en-IN");
+      document.getElementById("totalOrdersCount").textContent = filtered.length + " orders";
+      document.getElementById("onlineAmountVal").textContent = "₹" + onlineAmt.toLocaleString("en-IN");
+      document.getElementById("onlineOrdersCount").textContent = onlineCount + " Online/UPI orders";
+      document.getElementById("cashAmountVal").textContent = "₹" + cashAmt.toLocaleString("en-IN");
+      document.getElementById("cashOrdersCount").textContent = cashCount + " Cash orders";
+
+      if (!filtered.length) {
+        recentOrdersList.innerHTML = '<p class="dish-meta">No orders found for selected period.</p>';
         return;
       }
 
-      items.forEach(function (item) {
-        const card = document.createElement("div");
-        card.className = "item-card";
-        card.innerHTML =
-          "<div>" +
-            '<div class="item-head">' +
-              '<h3 class="item-title">' + (item.name || "Untitled") + "</h3>" +
-              '<div class="item-price">₹' + Number(item.price || 0) + "</div>" +
-            "</div>" +
-            '<div class="item-meta">' + (item.category || "General") + " • " + (item.available === false ? "Sold Out" : "Available") + "</div>" +
-            (item.description ? '<div class="item-meta">' + item.description + "</div>" : "") +
-          "</div>" +
-          '<div class="item-foot">' +
-            '<button type="button" class="btn btn-secondary btn-sm edit-dish">Edit</button>' +
-            '<button type="button" class="btn btn-danger btn-sm del-dish">Delete</button>' +
-          "</div>";
-
-        card.querySelector(".edit-dish").addEventListener("click", function () {
-          editingItemId.value = item.id;
-          dishNameInput.value = item.name || "";
-          dishPriceInput.value = item.price || "";
-          dishCategoryInput.value = item.category || "";
-          dishAvailSelect.value = item.available === false ? "false" : "true";
-          dishDescInput.value = item.description || "";
-          cancelEditBtn.classList.remove("hidden");
-          dishNameInput.focus();
-        });
-
-        card.querySelector(".del-dish").addEventListener("click", async function () {
-          try {
-            const database = initDb();
-            await database.collection("hotels").doc(currentHotelId).collection("menuItems").doc(item.id).delete();
-            showStatus(dishStatusMsg, "Dish deleted.", false);
-          } catch (err) {
-            showStatus(dishStatusMsg, "Delete failed: " + err.message, true);
-          }
-        });
-
-        ownerMenuList.appendChild(card);
-      });
+      recentOrdersList.innerHTML = filtered.slice(0, 25).map((o) => {
+        const loc = o.locationType && o.locationNumber ? `${o.locationType}: ${o.locationNumber}` : "Location N/A";
+        const mode = (o.paymentMethod || "Cash").toUpperCase();
+        const itemsText = Array.isArray(o.items)
+          ? o.items.map((i) => `${i.name} x${i.qty}`).join(", ")
+          : "";
+        return `
+          <div class="order-item">
+            <strong>₹${Number(o.totalAmount || 0)}</strong> • <span>${mode}</span> • <span>${loc}</span>
+            <div class="dish-meta">${itemsText}</div>
+          </div>
+        `;
+      }).join("");
     }
 
-    async function loadOwnerHotel(rawId) {
-      const cleanId = String(rawId || "").trim().toLowerCase().replace(/\s+/g, "_") || "hotel_01";
+    statsFilterSelect.addEventListener("change", renderSummaryStats);
+
+    function loadOwnerHotel(hotelId) {
+      const cleanId = (hotelId || "hotel_01").trim() || "hotel_01";
       currentHotelId = cleanId;
       ownerHotelInput.value = cleanId;
-      viewCustomerMenuLink.href = "index.html?hotel=" + encodeURIComponent(cleanId);
+      activeHotelLabel.textContent = "Active Hotel ID: " + cleanId;
+      viewCustomerBtn.href = "index.html?hotel=" + encodeURIComponent(cleanId);
 
-      if (unsubOwnerMenu) {
-        unsubOwnerMenu();
-        unsubOwnerMenu = null;
-      }
+      const url = new URL(window.location.href);
+      url.searchParams.set("hotel", cleanId);
+      window.history.replaceState({}, "", url.toString());
+
+      if (unsubHotel) unsubHotel();
+      if (unsubMenu) unsubMenu();
+      if (unsubOrders) unsubOrders();
 
       try {
-        const database = initDb();
-        const snap = await database.collection("hotels").doc(cleanId).get();
-        if (snap.exists) {
-          const data = snap.data() || {};
-          if (data.name) hotelNameInput.value = data.name;
-          if (data.whatsapp) hotelWhatsappInput.value = data.whatsapp;
-          if (data.upiId) hotelUpiInput.value = data.upiId;
-          hotelActiveSelect.value = data.active === false ? "false" : "true";
-          if (data.googleReviewUrl) googleReviewInput.value = data.googleReviewUrl;
-          setQrPreview(data.upiQrDataUrl || "");
-        }
+        const db = initDb();
+        const hotelRef = db.collection("hotels").doc(cleanId);
 
-        unsubOwnerMenu = database.collection("hotels").doc(cleanId).collection("menuItems").onSnapshot(function (qSnap) {
-          const items = qSnap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
-          renderOwnerMenu(items);
+        unsubHotel = hotelRef.onSnapshot((doc) => {
+          if (!doc.exists) return;
+          const d = doc.data();
+          hotelNameInput.value = d.name || "";
+          hotelWhatsappInput.value = d.whatsapp || "";
+          hotelUpiInput.value = d.upiId || "";
+          googleReviewInput.value = d.googleReviewUrl || "";
+          hotelActiveSelect.value = d.active === false ? "false" : "true";
+          currentQrDataUrl = d.upiQrDataUrl || "";
+          if (currentQrDataUrl) {
+            hotelQrPreview.src = currentQrDataUrl;
+            hotelQrPreview.style.display = "block";
+          } else {
+            hotelQrPreview.style.display = "none";
+          }
+        }, (err) => {
+          showStatus(hotelStatusMsg, "Load warning: " + err.message, true);
+        });
+
+        unsubMenu = hotelRef.collection("menuItems").orderBy("name").onSnapshot((snap) => {
+          if (snap.empty) {
+            ownerMenuList.innerHTML = '<p class="dish-meta">No dishes added yet.</p>';
+            return;
+          }
+          ownerMenuList.innerHTML = "";
+          snap.forEach((doc) => {
+            const item = doc.data();
+            const row = document.createElement("div");
+            row.className = "dish-row";
+            const imgSrc = item.photoDataUrl || "";
+            row.innerHTML = `
+              <div class="dish-left">
+                ${imgSrc ? `<img class="dish-thumb" src="${imgSrc}" alt="${item.name || ""}" />` : `<div class="dish-thumb"></div>`}
+                <div>
+                  <div><strong>${item.name || "Untitled"}</strong> — ₹${Number(item.price || 0)}</div>
+                  <div class="dish-meta">${item.category || "General"} • ${item.available === false ? "Out of Stock" : "Available"}</div>
+                  ${item.description ? `<div class="dish-meta">${item.description}</div>` : ""}
+                </div>
+              </div>
+              <div class="dish-actions">
+                <button class="btn-light" type="button" data-edit="${doc.id}">Edit</button>
+                <button class="btn-danger" type="button" data-del="${doc.id}">Delete</button>
+              </div>
+            `;
+
+            row.querySelector("[data-edit]").addEventListener("click", () => {
+              editingItemId.value = doc.id;
+              dishFormTitle.textContent = "Edit Dish";
+              dishNameInput.value = item.name || "";
+              dishPriceInput.value = item.price || "";
+              dishCategoryInput.value = item.category || "";
+              dishAvailSelect.value = item.available === false ? "false" : "true";
+              dishDescInput.value = item.description || "";
+              currentDishPhotoDataUrl = item.photoDataUrl || "";
+              if (currentDishPhotoDataUrl) {
+                dishPhotoPreview.src = currentDishPhotoDataUrl;
+                dishPhotoPreview.style.display = "block";
+              } else {
+                dishPhotoPreview.style.display = "none";
+              }
+              cancelEditBtn.classList.remove("hidden");
+              dishFormTitle.scrollIntoView({ behavior: "smooth" });
+            });
+
+            row.querySelector("[data-del]").addEventListener("click", async () => {
+              try {
+                await hotelRef.collection("menuItems").doc(doc.id).delete();
+                showStatus(dishStatusMsg, "Dish deleted.", false);
+              } catch (err) {
+                showStatus(dishStatusMsg, "Delete failed: " + err.message, true);
+              }
+            });
+
+            ownerMenuList.appendChild(row);
+          });
+        }, (err) => {
+          showStatus(dishStatusMsg, "Menu load error: " + err.message, true);
+        });
+
+        unsubOrders = hotelRef.collection("orders").orderBy("createdAt", "desc").onSnapshot((snap) => {
+          allOrdersCache = [];
+          snap.forEach((doc) => {
+            allOrdersCache.push({ id: doc.id, ...doc.data() });
+          });
+          renderSummaryStats();
+        }, () => {
+          allOrdersCache = [];
+          renderSummaryStats();
         });
       } catch (err) {
-        showStatus(hotelStatusMsg, "Load warning: " + err.message, true);
+        showStatus(hotelStatusMsg, "Init error: " + err.message, true);
       }
     }
 
@@ -489,25 +515,24 @@
       const name = hotelNameInput.value.trim() || currentHotelId;
       const whatsapp = hotelWhatsappInput.value.trim();
       const upiId = hotelUpiInput.value.trim();
-      const active = hotelActiveSelect.value === "true";
       const googleReviewUrl = googleReviewInput.value.trim();
+      const active = hotelActiveSelect.value === "true";
 
       saveHotelBtn.disabled = true;
       showStatus(hotelStatusMsg, "Saving restaurant settings...", false);
 
       try {
-        const database = initDb();
-        await database.collection("hotels").doc(currentHotelId).set({
-          name: name,
-          whatsapp: whatsapp,
-          upiId: upiId,
+        const db = initDb();
+        await db.collection("hotels").doc(currentHotelId).set({
+          name,
+          whatsapp,
+          upiId,
           upiQrDataUrl: currentQrDataUrl || "",
-          googleReviewUrl: googleReviewUrl,
-          active: active,
+          googleReviewUrl,
+          active,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
-
-        showStatus(hotelStatusMsg, "Saved successfully! UPI ID, QR code & Google Review link are saved.", false);
+        showStatus(hotelStatusMsg, "Saved successfully! Settings, UPI, QR & Google Review updated.", false);
       } catch (err) {
         showStatus(hotelStatusMsg, "Save failed: " + err.message, true);
       } finally {
@@ -515,19 +540,7 @@
       }
     });
 
-    function resetDishForm() {
-      editingItemId.value = "";
-      dishNameInput.value = "";
-      dishPriceInput.value = "";
-      dishCategoryInput.value = "";
-      dishAvailSelect.value = "true";
-      dishDescInput.value = "";
-      cancelEditBtn.classList.add("hidden");
-    }
-
-    cancelEditBtn.addEventListener("click", resetDishForm);
-
-        saveDishBtn.addEventListener("click", async function () {
+    saveDishBtn.addEventListener("click", async function () {
       const name = dishNameInput.value.trim();
       const price = Number(dishPriceInput.value);
       const category = dishCategoryInput.value.trim() || "General";
@@ -543,17 +556,18 @@
       showStatus(dishStatusMsg, "Saving dish...", false);
 
       const payload = {
-        name: name,
-        price: price,
-        category: category,
-        available: available,
-        description: description,
+        name,
+        price,
+        category,
+        available,
+        description,
+        photoDataUrl: currentDishPhotoDataUrl || "",
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
 
       try {
-        const database = initDb();
-        const col = database.collection("hotels").doc(currentHotelId).collection("menuItems");
+        const db = initDb();
+        const col = db.collection("hotels").doc(currentHotelId).collection("menuItems");
         if (editingItemId.value) {
           await col.doc(editingItemId.value).set(payload, { merge: true });
           showStatus(dishStatusMsg, "Dish updated successfully!", false);
