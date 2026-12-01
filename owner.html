@@ -267,9 +267,9 @@
         </div>
       </div>
 
-      <form id="tenantForm" class="login-row" style="margin-top: 16px;">
-        <input type="text" id="tenantIdInput" placeholder="Enter Hotel ID (e.g., hotel_01)" required />
-        <button type="submit" id="openDashBtn" class="btn btn-primary">Open Dashboard</button>
+      <form id="tenantForm" class="login-row" style="margin-top: 16px;" onsubmit="return false;">
+        <input type="text" id="tenantIdInput" placeholder="Enter Hotel ID (e.g., hotel_01)" />
+        <button type="button" id="openDashBtn" class="btn btn-primary">Open Dashboard</button>
       </form>
 
       <div id="tenantStatus" class="banner info">Enter a registered <code>hotel_ID</code> and click <strong>Open Dashboard</strong>.</div>
@@ -303,17 +303,17 @@
           </div>
         </div>
 
-        <form id="menuForm">
+        <form id="menuForm" onsubmit="return false;">
           <input type="hidden" id="editItemId" />
 
           <div class="form-group">
             <label for="itemName">Dish Name</label>
-            <input type="text" id="itemName" placeholder="Chicken Steam Momo (8 pcs)" required />
+            <input type="text" id="itemName" placeholder="Chicken Steam Momo (8 pcs)" />
           </div>
 
           <div class="form-group">
             <label for="itemCategory">Category</label>
-            <input type="text" id="itemCategory" list="categorySuggestions" placeholder="Starters / Main Course / Beverages" required />
+            <input type="text" id="itemCategory" list="categorySuggestions" placeholder="Starters / Main Course / Beverages" />
             <datalist id="categorySuggestions">
               <option value="Starters"></option>
               <option value="Main Course"></option>
@@ -327,7 +327,7 @@
 
           <div class="form-group">
             <label for="itemPrice">Price (₹ INR)</label>
-            <input type="number" id="itemPrice" min="0" step="1" placeholder="140" required />
+            <input type="number" id="itemPrice" min="0" step="1" placeholder="140" />
           </div>
 
           <div class="form-group">
@@ -344,7 +344,7 @@
           </div>
 
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="submit" class="btn btn-primary" id="saveItemBtn" style="flex: 1;">Save Dish</button>
+            <button type="button" class="btn btn-primary" id="saveItemBtn" style="flex: 1;">Save Dish</button>
             <button type="button" class="btn btn-secondary hidden" id="cancelEditBtn">Cancel</button>
           </div>
         </form>
@@ -377,21 +377,9 @@
     </div>
   </main>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      getDoc,
-      addDoc,
-      updateDoc,
-      deleteDoc,
-      onSnapshot,
-      query,
-      orderBy
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script>
     const firebaseConfig = {
       apiKey: "AIzaSyBvLeJCDivZ2ZTkFUBTIrPkWFyHMzstOfg",
       authDomain: "my-restaurant-app-f2d67.firebaseapp.com",
@@ -402,10 +390,17 @@
       measurementId: "G-PKB517FZQJ"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    let db = null;
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      db = firebase.firestore();
+    } catch (initErr) {
+      document.getElementById("tenantStatus").className = "banner error";
+      document.getElementById("tenantStatus").textContent = "Firebase init error: " + initErr.message;
+    }
 
-    const tenantForm = document.getElementById("tenantForm");
     const tenantIdInput = document.getElementById("tenantIdInput");
     const openDashBtn = document.getElementById("openDashBtn");
     const tenantStatus = document.getElementById("tenantStatus");
@@ -452,7 +447,7 @@
     let latestMenuDocs = [];
 
     function showBanner(el, type, html) {
-      el.className = `banner ${type}`;
+      el.className = "banner " + type;
       el.innerHTML = html;
       el.classList.remove("hidden");
     }
@@ -482,9 +477,9 @@
 
     function updateStatsAndCategories(items) {
       const total = items.length;
-      const avail = items.filter((i) => i.available !== false).length;
+      const avail = items.filter(function (i) { return i.available !== false; }).length;
       const unavail = total - avail;
-      const cats = [...new Set(items.map((i) => (i.category || "General").trim()).filter(Boolean))];
+      const cats = Array.from(new Set(items.map(function (i) { return (i.category || "General").trim(); }).filter(Boolean)));
 
       statTotal.textContent = total;
       statAvail.textContent = avail;
@@ -492,14 +487,14 @@
       statCats.textContent = cats.length;
 
       const prevSelected = categoryFilter.value;
-      categoryFilter.innerHTML = `<option value="all">All Categories</option>`;
-      cats.sort().forEach((cat) => {
+      categoryFilter.innerHTML = '<option value="all">All Categories</option>';
+      cats.sort().forEach(function (cat) {
         const opt = document.createElement("option");
         opt.value = cat;
         opt.textContent = cat;
         categoryFilter.appendChild(opt);
       });
-      if (cats.includes(prevSelected)) categoryFilter.value = prevSelected;
+      if (cats.indexOf(prevSelected) !== -1) categoryFilter.value = prevSelected;
     }
 
     function renderMenuItems() {
@@ -509,27 +504,259 @@
       const catVal = categoryFilter.value;
       const availVal = availFilter.value;
 
-      const filtered = latestMenuDocs.filter((item) => {
+      const filtered = latestMenuDocs.filter(function (item) {
         const isAvail = item.available !== false;
         const cat = (item.category || "General").trim();
         if (catVal !== "all" && cat !== catVal) return false;
         if (availVal === "available" && !isAvail) return false;
         if (availVal === "unavailable" && isAvail) return false;
         if (!qText) return true;
-        return (item.name || "").toLowerCase().includes(qText) || (item.description || "").toLowerCase().includes(qText);
+        return (item.name || "").toLowerCase().indexOf(qText) !== -1 ||
+               (item.description || "").toLowerCase().indexOf(qText) !== -1;
       });
 
       if (filtered.length === 0) {
-        menuList.innerHTML = `<div class="empty-state">No matching menu items found for <code>${currentHotelId}</code>.</div>`;
+        menuList.innerHTML = '<div class="empty-state">No matching menu items found for <code>' + currentHotelId + '</code>.</div>';
         return;
       }
 
       menuList.innerHTML = "";
-      filtered.forEach((item) => {
+      filtered.forEach(function (item) {
         const isAvail = item.available !== false;
         const div = document.createElement("div");
         div.className = "menu-item";
-        div.innerHTML = `
-          <div class="menu-top">
-            <div>
-              <h3 class="men
+        div.innerHTML =
+          '<div class="menu-top">' +
+            '<div>' +
+              '<h3 class="menu-name">' + (item.name || "Untitled Dish") + '</h3>' +
+              '<div class="menu-meta">' +
+                '<span class="badge cat">' + (item.category || "General") + '</span>' +
+                '<span class="badge ' + (isAvail ? "active" : "inactive") + '">' + (isAvail ? "Available" : "Out of Stock") + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="price-tag">₹' + Number(item.price || 0) + '</div>' +
+          '</div>' +
+          (item.description ? '<p class="menu-desc">' + item.description + '</p>' : '') +
+          '<div class="menu-actions">' +
+            '<button type="button" class="btn-sm toggle-avail" ' + (!currentHotelActive ? "disabled" : "") + '>' +
+              (isAvail ? "Mark Out of Stock" : "Mark Available") +
+            '</button>' +
+            '<button type="button" class="btn-sm edit-item" ' + (!currentHotelActive ? "disabled" : "") + '>Edit Dish</button>' +
+            '<button type="button" class="btn-sm danger delete-item" ' + (!currentHotelActive ? "disabled" : "") + '>Delete</button>' +
+          '</div>';
+
+        div.querySelector(".toggle-avail").addEventListener("click", function () {
+          if (!currentHotelActive || !currentHotelId || !db) return;
+          db.collection("hotels").doc(currentHotelId).collection("menuItems").doc(item.id).update({
+            available: !isAvail,
+            updatedAt: new Date().toISOString()
+          });
+        });
+
+        div.querySelector(".edit-item").addEventListener("click", function () {
+          if (!currentHotelActive) return;
+          editItemId.value = item.id;
+          itemName.value = item.name || "";
+          itemCategory.value = item.category || "";
+          itemPrice.value = item.price != null ? item.price : "";
+          itemDesc.value = item.description || "";
+          itemAvailable.value = String(isAvail);
+          formHeading.textContent = "Edit Dish Details";
+          saveItemBtn.textContent = "Update Dish";
+          cancelEditBtn.classList.remove("hidden");
+          itemName.focus();
+        });
+
+        div.querySelector(".delete-item").addEventListener("click", function () {
+          if (!currentHotelActive || !currentHotelId || !db) return;
+          db.collection("hotels").doc(currentHotelId).collection("menuItems").doc(item.id).delete();
+        });
+
+        menuList.appendChild(div);
+      });
+    }
+
+    async function loadHotelPortal(rawId) {
+      if (!db) {
+        showBanner(tenantStatus, "error", "Database is not initialized.");
+        return;
+      }
+
+      const hotelId = String(rawId || "").trim().toLowerCase().replace(/\s+/g, "_");
+      if (!hotelId) {
+        showBanner(tenantStatus, "warning", "Please enter a Hotel ID first.");
+        return;
+      }
+
+      cleanupListeners();
+      resetForm();
+      menuFormMsg.classList.add("hidden");
+      openDashBtn.disabled = true;
+      openDashBtn.textContent = "Checking...";
+      showBanner(tenantStatus, "info", "Verifying tenant <code>" + hotelId + "</code>...");
+
+      try {
+        const hotelDocRef = db.collection("hotels").doc(hotelId);
+        const snap = await hotelDocRef.get();
+
+        if (!snap.exists) {
+          ownerWorkspace.classList.add("hidden");
+          statsSection.classList.add("hidden");
+          activeHotelMeta.classList.add("hidden");
+          activeHeaderActions.classList.add("hidden");
+          showBanner(tenantStatus, "error", "No restaurant found with Hotel ID <code>" + hotelId + "</code>. Save it in Super Admin first.");
+          return;
+        }
+
+        currentHotelId = hotelId;
+        tenantIdInput.value = hotelId;
+        document.getElementById("tenantForm").classList.add("hidden");
+        activeHotelMeta.classList.remove("hidden");
+        activeHeaderActions.classList.remove("hidden");
+        statsSection.classList.remove("hidden");
+        ownerWorkspace.classList.remove("hidden");
+        activePathCode.textContent = "hotels/" + hotelId + "/menuItems";
+
+        unsubscribeHotel = hotelDocRef.onSnapshot(function (docSnap) {
+          if (!docSnap.exists) {
+            ownerWorkspace.classList.add("hidden");
+            statsSection.classList.add("hidden");
+            showBanner(tenantStatus, "error", "Tenant <code>" + hotelId + "</code> was removed.");
+            return;
+          }
+
+          const hotelData = docSnap.data() || {};
+          const isActive = Boolean(hotelData.active);
+          currentHotelActive = isActive;
+
+          headerTitle.textContent = hotelData.name || hotelId;
+          headerSubtitle.textContent = "Tenant Menu Dashboard — Real-time Firestore Sync";
+          restaurantIdBadge.textContent = hotelId;
+          restaurantWaText.textContent = hotelData.whatsapp ? "WhatsApp: " + hotelData.whatsapp : "";
+
+          subscriptionBadge.textContent = isActive ? "Active" : "Inactive";
+          subscriptionBadge.className = "badge " + (isActive ? "active" : "inactive");
+
+          if (isActive) {
+            setControlsEnabled(true);
+            showBanner(tenantStatus, "success", "Subscription is <strong>ACTIVE</strong>. All menu changes go live immediately.");
+          } else {
+            setControlsEnabled(false);
+            showBanner(tenantStatus, "warning", "Subscription is currently <strong>INACTIVE</strong>. Menu editing is locked until activated by Super Admin.");
+          }
+          renderMenuItems();
+        }, function (err) {
+          showBanner(tenantStatus, "error", "Firestore listener error: " + err.message);
+        });
+
+        unsubscribeMenu = hotelDocRef.collection("menuItems").orderBy("createdAt", "desc").onSnapshot(function (querySnap) {
+          latestMenuDocs = querySnap.docs.map(function (d) {
+            return Object.assign({ id: d.id }, d.data());
+          });
+          renderMenuItems();
+        }, function (err) {
+          showBanner(menuFormMsg, "error", "Menu sync error: " + err.message);
+        });
+      } catch (err) {
+        showBanner(tenantStatus, "error", "Failed to load tenant: " + (err && err.message ? err.message : err));
+      } finally {
+        openDashBtn.disabled = false;
+        openDashBtn.textContent = "Open Dashboard";
+      }
+    }
+
+    openDashBtn.addEventListener("click", function () {
+      loadHotelPortal(tenantIdInput.value);
+    });
+
+    tenantIdInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        loadHotelPortal(tenantIdInput.value);
+      }
+    });
+
+    copyMenuLinkBtn.addEventListener("click", async function () {
+      if (!currentHotelId) return;
+      const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);
+      const customerUrl = baseUrl + "index.html?hotel=" + encodeURIComponent(currentHotelId);
+      try {
+        await navigator.clipboard.writeText(customerUrl);
+        copyMenuLinkBtn.textContent = "Copied Link!";
+        setTimeout(function () { copyMenuLinkBtn.textContent = "Copy Customer Menu Link"; }, 2000);
+      } catch (e) {
+        prompt("Copy Customer Menu Link:", customerUrl);
+      }
+    });
+
+    switchHotelBtn.addEventListener("click", function () {
+      cleanupListeners();
+      currentHotelId = null;
+      latestMenuDocs = [];
+      headerTitle.textContent = "Restaurant Workspace Access";
+      headerSubtitle.innerHTML = "Authenticate with your assigned <code>hotel_ID</code> to manage your live digital menu.";
+      activeHotelMeta.classList.add("hidden");
+      activeHeaderActions.classList.add("hidden");
+      statsSection.classList.add("hidden");
+      ownerWorkspace.classList.add("hidden");
+      document.getElementById("tenantForm").classList.remove("hidden");
+      menuFormMsg.classList.add("hidden");
+      showBanner(tenantStatus, "info", "Enter a registered <code>hotel_ID</code> and click <strong>Open Dashboard</strong>.");
+      tenantIdInput.focus();
+    });
+
+    cancelEditBtn.addEventListener("click", resetForm);
+    searchInput.addEventListener("input", renderMenuItems);
+    categoryFilter.addEventListener("change", renderMenuItems);
+    availFilter.addEventListener("change", renderMenuItems);
+
+    saveItemBtn.addEventListener("click", async function () {
+      if (!currentHotelId || !db) return;
+      if (!currentHotelActive) {
+        showBanner(menuFormMsg, "warning", "Cannot modify menu while subscription is Inactive.");
+        return;
+      }
+
+      const nameVal = itemName.value.trim();
+      const catVal = itemCategory.value.trim();
+      const priceVal = Number(itemPrice.value);
+
+      if (!nameVal || !catVal || isNaN(priceVal)) {
+        showBanner(menuFormMsg, "warning", "Please enter Dish Name, Category, and Price.");
+        return;
+      }
+
+      const payload = {
+        hotel_ID: currentHotelId,
+        name: nameVal,
+        category: catVal,
+        price: priceVal,
+        description: itemDesc.value.trim(),
+        available: itemAvailable.value === "true",
+        updatedAt: new Date().toISOString()
+      };
+
+      try {
+        const colRef = db.collection("hotels").doc(currentHotelId).collection("menuItems");
+        if (editItemId.value) {
+          await colRef.doc(editItemId.value).update(payload);
+          showBanner(menuFormMsg, "success", 'Updated "<strong>' + payload.name + '</strong>".');
+        } else {
+          await colRef.add(Object.assign({}, payload, { createdAt: new Date().toISOString() }));
+          showBanner(menuFormMsg, "success", 'Added "<strong>' + payload.name + '</strong>" to live menu.');
+        }
+        resetForm();
+      } catch (err) {
+        showBanner(menuFormMsg, "error", "Error: " + err.message);
+      }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const initialHotel = params.get("hotel");
+    if (initialHotel) {
+      tenantIdInput.value = initialHotel;
+      loadHotelPortal(initialHotel);
+    }
+  </script>
+</body>
+</html>
